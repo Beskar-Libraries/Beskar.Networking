@@ -128,6 +128,6 @@ public sealed class KeyValueStateMachine : IRaftStateMachine
 
 ## 5. Related Resources & Examples
 
-- **Example Code**: [`Examples/Raft/Beskar.Raft.Example.SnapshotCompaction`](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.SnapshotCompaction)
+- **Example Code**: [`Examples/Raft/Beskar.Raft.Example.SnapshotCompaction`](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.SnapshotCompaction)
 - [Raft Consensus Overview](Overview.md)
 - [Storage & Persistence Guide](StorageAndPersistence.md)

@@ -17,7 +17,7 @@
 
 ## 1. Key Capabilities
 
-- **5 Channel Delivery Modes (`0..63`)** multiplexed into shared MTU-safe datagrams (`MaxDatagramSize`, default `1200` bytes) - see the full [Delivery & Reliability Modes Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Datagram/DeliveryModes.md):
+- **5 Channel Delivery Modes (`0..63`)** multiplexed into shared MTU-safe datagrams (`MaxDatagramSize`, default `1200` bytes) - see the full [Delivery & Reliability Modes Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Datagram/DeliveryModes.md):
   - `UnreliableUnordered`: Fire-and-forget, zero sequence overhead.
   - `UnreliableSequenced`: Drops stale out-of-order arrivals; zero retransmission.
   - `ReliableUnordered`: Guaranteed delivery without head-of-line ordering stalls, with sliding-bitset deduplication.
@@ -183,7 +183,7 @@ if (evt.Type == DatagramEventType.DeliveryNotification
   - `SmoothedRttMs`, `RttVarianceMs`, `CurrentRtoMs`, `PacketLossRate`, `MessagesRetransmitted`, `UnackedReliableMessages`, `BytesSent`, `BytesReceived`.
   - `CongestionState` (`Healthy`, `Congested`, `Critical`) and `RecommendedSendScale` (`1.0f`, `0.5f`, `0.25f`) let your game loop dynamically scale snapshot/input send rates under packet loss or RTT inflation.
   - `EstimatedClockOffsetTicks` and `peer.EstimatedRemoteUtcNow` track NTP-style clock offset automatically when `TimeSyncInterval > TimeSpan.Zero`.
-- **OpenTelemetry / `System.Diagnostics.Metrics`:** Subscribe to meter `"Beskar.Networking.Datagram"` (`DatagramMetrics.MeterName`). See the full instrument list in the [Telemetry Meters Reference](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Telemetry/Meters.md#datagram).
+- **OpenTelemetry / `System.Diagnostics.Metrics`:** Subscribe to meter `"Beskar.Networking.Datagram"` (`DatagramMetrics.MeterName`). See the full instrument list in the [Telemetry Meters Reference](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Telemetry/Meters.md#datagram).
 
 ---
 
@@ -244,7 +244,7 @@ hub.MigrateEndpoint(clientTransport, new IPEndPoint(IPAddress.Parse("10.0.0.42")
 
 Progress from basic usage to a full lag-compensated 2D game:
 
-1. [**Multi-Peer Server (Beginner)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.MultiPeerServer): Minimal 65-line server + 2 clients showing metadata validation, peer tags, and channel broadcasting.
-2. [**Co-op Match Lobby (Intermediate)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.CoopMatchLobby): Cross-platform walkthrough of all 5 delivery modes, 16 KB multi-MTU fragmentation under WAN chaos, `SendTo` subsets, mid-match NAT migration, adaptive congestion, clock sync, `DatagramMetrics`, and real-UDP NAT hole punching.
-3. [**Console Arena Game (Intermediate-Advanced)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.ArenaGame): Playable 30 Hz terminal listen-server + real UDP clients with AEAD + PSK and 4 channels (`host`, `join`, or `demo` modes).
-4. [**2D Arena Game (Advanced - Windows)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.ArenaGame2D): Full 60 Hz WinForms 2D multiplayer shooter with client-side prediction, server reconciliation, snapshot interpolation, 6x redundant input packing, bounded hitbox-rewind lag compensation, and live UDP fault injection.
+1. [**Multi-Peer Server (Beginner)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.MultiPeerServer): Minimal 65-line server + 2 clients showing metadata validation, peer tags, and channel broadcasting.
+2. [**Co-op Match Lobby (Intermediate)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.CoopMatchLobby): Cross-platform walkthrough of all 5 delivery modes, 16 KB multi-MTU fragmentation under WAN chaos, `SendTo` subsets, mid-match NAT migration, adaptive congestion, clock sync, `DatagramMetrics`, and real-UDP NAT hole punching.
+3. [**Console Arena Game (Intermediate-Advanced)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.ArenaGame): Playable 30 Hz terminal listen-server + real UDP clients with AEAD + PSK and 4 channels (`host`, `join`, or `demo` modes).
+4. [**2D Arena Game (Advanced - Windows)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.ArenaGame2D): Full 60 Hz WinForms 2D multiplayer shooter with client-side prediction, server reconciliation, snapshot interpolation, 6x redundant input packing, bounded hitbox-rewind lag compensation, and live UDP fault injection.

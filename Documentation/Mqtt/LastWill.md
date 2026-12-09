@@ -82,7 +82,7 @@ var connectOptions = new ConnectOptions
 ## 4. Example Code Reference
 
 Refer to the complete, runnable LWT demonstration in the codebase:
-- **Example Location**: [Program.cs](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Examples/Mqtt/Beskar.Mqtt.Example.LastWill/Program.cs)
+- **Example Location**: [Program.cs](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Examples/Mqtt/Beskar.Mqtt.Example.LastWill/Program.cs)
 - **Features Verified**:
   - Broker setup and monitor client subscription to the presence topic.
   - Graceful disconnect simulation showing that the LWT is discarded.

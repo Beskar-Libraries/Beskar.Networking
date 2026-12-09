@@ -65,7 +65,7 @@ using `PublishOptions.Create()`, and call `PublishAsync()`.
 > [!IMPORTANT]
 > **Use the Topic Source Generator for Maximum Performance**
 > Instead of manually constructing topic strings, it is highly recommended to use
-> the [MQTT Topic Source Generator](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/TopicGenerator.md). The generator outputs strongly-typed formatter
+> the [MQTT Topic Source Generator](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/TopicGenerator.md). The generator outputs strongly-typed formatter
 > helper methods (like `FormatTopicToBytes(...)`) that compile to allocation-free UTF-8 byte arrays, which can be passed directly to `WithTopic` for zero-allocation publishing.
 
 ```csharp

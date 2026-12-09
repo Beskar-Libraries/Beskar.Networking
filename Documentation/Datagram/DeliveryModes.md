@@ -2,7 +2,7 @@
 
 `Beskar.Networking.Datagram` multiplexes up to **64 independent logical channels (`0..63`)** into shared, MTU-safe UDP datagrams (`MaxDatagramSize`, default `1200` bytes). Each channel is configured with one of **5 delivery modes** (`DatagramDeliveryMode`), allowing unreliable high-frequency telemetry and strictly ordered commands to share the same connection **without blocking each other**.
 
-For general setup, architecture, and security boundaries, see the [Datagram Overview](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Datagram/Overview.md).
+For general setup, architecture, and security boundaries, see the [Datagram Overview](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Datagram/Overview.md).
 
 ---
 

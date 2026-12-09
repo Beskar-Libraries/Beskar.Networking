@@ -6,7 +6,7 @@ In the Raft consensus architecture, the **State Machine** represents your applic
 
 ## 1. Implementing `IRaftStateMachine`
 
-Application state machines implement the [`IRaftStateMachine`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Raft/Beskar.Networking.Raft/StateMachine/IRaftStateMachine.cs) contract:
+Application state machines implement the [`IRaftStateMachine`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Raft/Beskar.Networking.Raft/StateMachine/IRaftStateMachine.cs) contract:
 
 ```csharp
 using System.Text;

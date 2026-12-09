@@ -19,7 +19,7 @@ Raft is a distributed consensus algorithm designed for state machine replication
 
 ## 2. Architecture & Layering
 
-`Beskar.Networking.Raft` sits on top of the unified [`Beskar.Networking.Abstractions`](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Basics/Abstractions.md) layer.
+`Beskar.Networking.Raft` sits on top of the unified [`Beskar.Networking.Abstractions`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Basics/Abstractions.md) layer.
 
 ```mermaid
 graph TD
@@ -63,7 +63,7 @@ stateDiagram-v2
 
 ## 3. Protocol & Binary Framing
 
-The consensus engine uses zero-allocation binary framing with magic bytes `0xBE, 0x52` ("BESKAR RAFT") via [`RaftProtocolCodec`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Raft/Beskar.Networking.Raft/Protocol/Codec/RaftProtocolCodec.cs):
+The consensus engine uses zero-allocation binary framing with magic bytes `0xBE, 0x52` ("BESKAR RAFT") via [`RaftProtocolCodec`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Raft/Beskar.Networking.Raft/Protocol/Codec/RaftProtocolCodec.cs):
 
 | RPC Type | Code | Direction | Purpose |
 | :--- | :---: | :--- | :--- |
@@ -78,5 +78,5 @@ The consensus engine uses zero-allocation binary framing with magic bytes `0xBE,
 
 ## 4. Next Steps
 
-- [Storage & Persistence Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Raft/StorageAndPersistence.md)
-- [State Machine & Proposals Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Raft/StateMachineAndProposals.md)
+- [Storage & Persistence Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Raft/StorageAndPersistence.md)
+- [State Machine & Proposals Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Raft/StateMachineAndProposals.md)

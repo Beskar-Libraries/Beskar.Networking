@@ -73,7 +73,7 @@ A broker interceptor or subscribing microservice can examine `UserProperties` (e
 ## 4. Example Code Reference
 
 Refer to the complete, runnable User Properties metadata demonstration:
-- **Example Location**: [Program.cs](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Examples/Mqtt/Beskar.Mqtt.Example.UserProperties/Program.cs)
+- **Example Location**: [Program.cs](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Examples/Mqtt/Beskar.Mqtt.Example.UserProperties/Program.cs)
 - **Features Verified**:
   - Broker setup and client subscription.
   - Attaching multiple custom User Properties to a publish.

@@ -6,7 +6,7 @@ This guide details how `JobScheduler` selects workers, balances load across queu
 
 ## 1. Worker Selection & Load-Balancing Algorithm
 
-Worker routing is coordinated between [`WorkerRegistry`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Scheduler/Internal/WorkerRegistry.cs) and [`JobScheduler`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Scheduler/JobScheduler.cs):
+Worker routing is coordinated between [`WorkerRegistry`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Scheduler/Internal/WorkerRegistry.cs) and [`JobScheduler`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Scheduler/JobScheduler.cs):
 
 ### Step 1: Retained Heartbeat Capability Advertisement
 Every `JobWorker` periodically publishes a retained `WorkerHeartbeatPayload` to `jobs/workers/{workerId}/heartbeat` containing:

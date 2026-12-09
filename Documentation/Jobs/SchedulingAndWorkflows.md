@@ -1,6 +1,6 @@
 # Cron Scheduling & DAG Continuation Workflows
 
-`Beskar.Jobs` includes a zero-allocation bitmask Cron and interval evaluator ([`CronSchedule`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Scheduling/CronSchedule.cs)), delayed scheduling, and multi-stage parent-to-child Directed Acyclic Graph (DAG) continuations.
+`Beskar.Jobs` includes a zero-allocation bitmask Cron and interval evaluator ([`CronSchedule`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Scheduling/CronSchedule.cs)), delayed scheduling, and multi-stage parent-to-child Directed Acyclic Graph (DAG) continuations.
 
 ---
 

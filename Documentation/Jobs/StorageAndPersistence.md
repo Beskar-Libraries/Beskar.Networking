@@ -1,8 +1,8 @@
 # Job Storage & Custom Database Persistence
 
-`Beskar.Jobs` decouples orchestration from persistence via the [`IJobStorage`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Interfaces/IJobStorage.cs) interface.
+`Beskar.Jobs` decouples orchestration from persistence via the [`IJobStorage`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Interfaces/IJobStorage.cs) interface.
 
-Out of the box, `JobScheduler` uses [`InMemoryJobStorage`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Storage/InMemoryJobStorage.cs) for zero-setup, high-throughput operation. When you need durable state across scheduler restarts, you can plug in any relational or NoSQL database (PostgreSQL, SQLite, SQL Server, Redis) by implementing `IJobStorage` and passing `.UseStorage(customStorage)` to `JobSchedulerBuilder`.
+Out of the box, `JobScheduler` uses [`InMemoryJobStorage`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Storage/InMemoryJobStorage.cs) for zero-setup, high-throughput operation. When you need durable state across scheduler restarts, you can plug in any relational or NoSQL database (PostgreSQL, SQLite, SQL Server, Redis) by implementing `IJobStorage` and passing `.UseStorage(customStorage)` to `JobSchedulerBuilder`.
 
 ---
 

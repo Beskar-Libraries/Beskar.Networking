@@ -71,7 +71,7 @@ The broker translates the topic alias back to the original topic name before for
 ## 4. Example Code Reference
 
 Refer to the complete, runnable Topic Aliases bandwidth optimization demonstration:
-- **Example Location**: [Program.cs](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Examples/Mqtt/Beskar.Mqtt.Example.TopicAliases/Program.cs)
+- **Example Location**: [Program.cs](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Examples/Mqtt/Beskar.Mqtt.Example.TopicAliases/Program.cs)
 - **Features Verified**:
   - Setting up the broker with custom `TopicAliasMaximum` options.
   - Creating publisher mapping via initial topic path and `TopicAlias = 1`.

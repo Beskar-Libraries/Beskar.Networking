@@ -1,7 +1,7 @@
 # Resilient Client & Server Overview
 
 The `Beskar.Networking.Resilient` namespace provides a high-level, production-ready, connection-resilient
-wrapper around the low-level [Networking Abstractions](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Basics/Abstractions.md).
+wrapper around the low-level [Networking Abstractions](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Basics/Abstractions.md).
 
 It is designed to automatically handle network dropouts, transient disconnects, keep-alive ping/pong checks,
 and complex connection handshakes, so that application code can focus entirely on high-performance message exchange.

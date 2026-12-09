@@ -2,7 +2,7 @@
 
 In Raft, persistent state is vital for safety across node restarts. If a node forgets which term it is on or who it voted for, split-brain scenarios and multiple leaders could emerge in the same term.
 
-`Beskar.Networking.Raft` abstracts log and term storage behind [`IRaftLogStorage`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Raft/Beskar.Networking.Raft/Storage/IRaftLogStorage.cs) and provides two ready-to-use implementations.
+`Beskar.Networking.Raft` abstracts log and term storage behind [`IRaftLogStorage`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Raft/Beskar.Networking.Raft/Storage/IRaftLogStorage.cs) and provides two ready-to-use implementations.
 
 ---
 

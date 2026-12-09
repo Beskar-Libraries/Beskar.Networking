@@ -1,6 +1,6 @@
 <h1>
 <p align="center">
-   <img src="https://github.com/MarvinDrude/Beskar.Networking/blob/master/Resources/banner.png" alt="Logo" width="256" />
+   <img src="https://raw.githubusercontent.com/Beskar-Libraries/Beskar.Networking/master/Resources/banner.png" alt="Logo" width="256" />
    <br />
    Beskar.Networking
 </p>
@@ -32,9 +32,9 @@
 
 ![.NET 11](https://img.shields.io/badge/.NET-11.0-blueviolet)
 ![Code Poetry](https://img.shields.io/badge/code-is_poetry-orange)
-![Issues](https://img.shields.io/github/issues/MarvinDrude/Beskar.Networking)
-![Repo Size](https://img.shields.io/github/repo-size/MarvinDrude/Beskar.Networking.svg)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://raw.githubusercontent.com/MarvinDrude/Beskar.Networking/master/LICENSE.md)
+![Issues](https://img.shields.io/github/issues/Beskar-Libraries/Beskar.Networking)
+![Repo Size](https://img.shields.io/github/repo-size/Beskar-Libraries/Beskar.Networking.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://raw.githubusercontent.com/Beskar-Libraries/Beskar.Networking/master/LICENSE.md)
 [![HTTP Arena](https://img.shields.io/endpoint?url=https://www.http-arena.com/badge/beskar-websocket/ws.json)](https://www.http-arena.com/#scope=ws&type=emerging,experimental,flagship)
 
 ## About
@@ -273,7 +273,7 @@ loops, launching read/write tasks, and supervising session lifecycles.
 >
 > For **client-side applications**, you should explicitly configure the option's `IoQueueCount` (e.g. `options.StreamOptions.IoQueueCount = 1` and `options.SocketOptions.IoQueueCount = 1`) to **`1`**. Since a client only manages a single connection, this prevents allocating unnecessary idle memory pools and thread queues, drastically reducing the unmanaged and pinned memory footprint.
 
-For more details, see the [Basics Documentation](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Basics).
+For more details, see the [Basics Documentation](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Documentation/Basics).
 
 ### High-Level Managed APIs
 
@@ -283,7 +283,7 @@ For protocols like MQTT, Raft consensus, or connection-resilient networking, `Be
 * **Event-Driven**: Fully event-driven design with convenient events to react to incoming messages, client connections, and status updates, eliminating the need to write custom accept loops or pipeline plumbing.
 * **Distributed Raft Consensus Engine**: Full consensus engine (`RaftNode`) supporting leader election, quorum log commits, file-backed crash-safe WAL (`FileRaftLogStorage`), in-memory storage, and transport independence.
 
-For more details, see the [Resilient Documentation](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Resilient/Overview.md) and [Mqtt Documentation](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Mqtt/PubSub.md) and [Raft Documentation](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Raft/Overview.md).
+For more details, see the [Resilient Documentation](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Resilient/Overview.md) and [Mqtt Documentation](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/PubSub.md) and [Raft Documentation](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Raft/Overview.md).
 
 ---
 
@@ -323,102 +323,102 @@ Swap underlying transports dynamically without altering high-level business logi
 
 We provide both basic and advanced example projects demonstrating how to use `Beskar.Networking` across various transports:
 
-All examples: [**Root Folder**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples)
+All examples: [**Root Folder**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples)
 
-- [**Simple Ping-Pong Message (Bare-metal)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Simple/Beskar.Bare.PingPongMessage): Demonstrates low-level server listener binding, client connection, and raw bidirectional message exchange using length-prefixed framing over `System.IO.Pipelines` using TCP.
-- [**Advanced Multi-Transport Chat Application**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Advanced): A complete chat application consisting of:
-  - [**Common**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Advanced/Beskar.Adv.Chat.Common): Reusable packet serialization and custom packet framing utilities.
-  - [**Server**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Advanced/Beskar.Adv.Chat.Server): Integrates a unified `ChatServerBuilder` to listen and accept chat sessions concurrently on TCP (9000), WebSockets (11000), and QUIC (12000).
-  - [**Client**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Advanced/Beskar.Adv.Chat.Client): An interactive console application allowing users to connect via their choice of protocol (TCP/WS/QUIC), receive recent chat history, and chat in real-time under a random username.
-- [**MQTT Managed Examples**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt): A set of projects demonstrating the high-level managed MQTT APIs:
-  - [**Simple Publish-Subscribe**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.SimplePubSub): A complete pub-sub flow showing how to spin up an MQTT broker, connect a sensor client (publisher) and dashboard client (subscriber) over TCP using MQTT v5.0.
-  - [**Generated Pub-Sub (Source Generator)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.GeneratedPubSub): Showcases how to use the high-performance MQTT Topic Source Generator to define compile-time validated topics and perform zero-allocation publishing using the generated `byte[]` format overloads.
-  - [**Quality of Service (QoS) Levels**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.QosLevels): Demonstrates publishing and subscribing messages with different QoS levels (QoS 0: At Most Once, QoS 1: At Least Once, QoS 2: Exactly Once) using wildcard topic filters.
-  - [**Authentication (v3 & v5 Challenges)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.Authentication): Highlights both simple username/password validation for MQTT v3.1.1 and advanced challenge-response authentication for MQTT v5.0.
-  - [**Client Reconnection & Event Handling**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.Reconnection): Shows how to register connection status events and implement custom auto-reconnection loops when connections are unexpectedly lost.
-  - [**Disconnection Safety & Persistence**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.DisconnectionSafety): Demonstrates persistent sessions, server-side JSON serialization/restoration of retained messages, and client-side offline queuing (FIFO and Last Message Buffering) with crash safety.
-  - [**Last Will and Testament (LWT)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.LastWill): Shows how to configure client Will messages and verify that the server automatically delivers them upon ungraceful connection loss while ignoring them on graceful disconnects.
-  - [**User Properties (Metadata)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.UserProperties): Demonstrates how to send and receive custom metadata headers (like trace context spans) using MQTT v5.0 User Properties.
-  - [**Topic Aliases (Bandwidth Optimization)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.TopicAliases): Illustrates how client and server negotiate and employ Topic Aliases to dramatically decrease packet sizes by substituting long topic paths with short integer codes.
-  - [**Acknowledged Publish (Request-Response)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.AcknowledgedPublish): Demonstrates how a publishing client sends a request message with `ResponseTopic` and `CorrelationData` requiring the receiving subscriber to acknowledge receipt and processing with an application-level response.
-  - [**JSON Async Streaming (await foreach)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.JsonStreaming): Demonstrates modern pull-based message consumption using `IAsyncEnumerable<T>` (`await foreach`), automatic re-subscription across connection drops, typed JSON deserialization, and one-shot condition awaiting with `WaitForJsonMessageAsync`.
-  - [**MessagePack Custom Decoder Streaming**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.MessagePackStreaming): Showcases high-throughput IoT binary telemetry streaming with a custom per-subscription `IMqttPayloadDecoder<T>` for MessagePack, multi-device wildcard filtering (`sensors/+/telemetry`), and one-shot alert interception.
-  - [**Node Registry (Retained Announcements & Last Will Cleanup)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.NodeRegistry): Demonstrates announcing MQTT clients as a distributed node registry using retained JSON payloads paired with retained empty-payload Last Will and Testament (LWT) messages to automatically remove crashed nodes, plus live listing, role querying, and late-joining inspection.
-- [**Resilient Managed Examples**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Resilient): A set of projects demonstrating the high-level connection-resilient server and client wrappers:
-  - [**Resilient Chat Application**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Resilient): A complete chat application using the resilient wrappers with default `BeskarPacket` framing and automated JSON serialization:
-    - [**Common**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.Chat.Common): Contains shared message payloads and a JSON `ChatSerializer` implementing `IResilientSerializer`.
-    - [**Server**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.Chat.Server): Integrates `ResilientServer<BeskarPacket>` to accept, track, and broadcast chat messages over TCP port 9000.
-    - [**Client**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.Chat.Client): Interactive chat client using `ResilientClient<BeskarPacket>` that reconnects and re-authenticates/joins automatically when connection is lost.
-  - [**Simple Ping-Pong**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.PingPong): Demonstrates basic ping-pong message exchange using `ResilientServer` and `ResilientClient` with default framing over TCP port 9001.
-  - [**Authentication Challenge-Response**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.Authentication): Highlights pre-handshake HMAC-SHA256 signature challenge-response authentication, showing both success and server-denial test cases on TCP port 9002.
-- [**Raft Consensus Examples**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Raft): A set of projects demonstrating distributed state machine consensus:
-  - [**QuickStart (Embedded / Single-Node)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.QuickStart): Demonstrates configuring `RaftNode`, implementing `IRaftStateMachine`, listening to lifecycle events (`OnRoleChanged`, `OnLeaderChanged`, `OnEntryCommitted`), and submitting proposals.
-  - [**Distributed Key-Value Store**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.KeyValueStore): Demonstrates a 3-node cluster maintaining a strongly consistent replicated Key-Value store with `PUT` and `DEL` mutations over in-memory transport.
-  - [**Multi-Node TCP Cluster**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.TcpCluster): Shows a 3-node cluster communicating over real TCP sockets on distinct loopback ports (`11051`, `11052`, `11053`) with `TcpNetworkListener` and `TcpNetworkClient`.
-  - [**Persistent Storage & Recovery**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.PersistentStorage): Demonstrates crash-safe disk persistence using `FileRaftLogStorage` with `metadata.bin` and `raft.log`, shutting down the node, restarting, and recovering the full log and term.
-  - [**Leader Failover & Reinstallation**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.LeaderFailoverRejoin): Highlights a leader crash, automatic quorum election of a new leader, log commitments during partitions, revival of the crashed node, and automatic catch-up reinstallation.
-  - [**Log Compaction & Snapshotting**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.SnapshotCompaction): Demonstrates state machine snapshotting (`TakeSnapshotAsync`/`RestoreSnapshotAsync`), log truncation, and restoring key-value state directly from snapshot blobs.
-- [**Telemetry & OpenTelemetry Console**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Telemetry/Beskar.Example.Telemetry): Demonstrates how to subscribe to all native telemetry meters using `MeterListener` or OpenTelemetry exporters, showing real-time event streaming and a live metrics summary dashboard as operations occur.
-- [**Datagram (Reliable UDP & Multi-Channel) Examples**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram):
-  - [**Multi-Peer Server & Channels (Beginner)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.MultiPeerServer): Demonstrates a multi-peer `DatagramHost` accepting multiple clients with handshake metadata validation, per-peer tags, mixed reliable/unreliable channels, and filtered broadcasting.
-  - [**Co-op Match Lobby (Intermediate)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.CoopMatchLobby): Cross-platform showcase of all 5 delivery modes under simulated WAN chaos, 16 KB multi-MTU fragmentation, `SendTo` subsets, mid-match NAT endpoint migration, adaptive congestion, clock sync, OpenTelemetry `DatagramMetrics`, and real-UDP NAT hole punching via `DatagramRendezvousServer`.
-  - [**Console Arena Game (Intermediate-Advanced)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.ArenaGame): Playable 30 Hz terminal listen-server & UDP client arena game with AEAD + PSK encryption across 4 channel delivery modes plus an automated real-UDP `demo` mode.
-  - [**2D Arena Game (Advanced - Windows)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.ArenaGame2D): Full 60 Hz WinForms 2D multiplayer arena showcasing client-side prediction, server reconciliation, snapshot interpolation, 6x redundant input bundles, bounded hitbox-rewind lag compensation, and live UDP latency/jitter/loss fault injection.
-- [**Distributed Job Scheduling & Execution Examples**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs): A set of projects demonstrating distributed background job orchestration, Cron scheduling, DAG continuations, and real-time progress streaming over MQTT:
-  - [**QuickStart (In-Process Cluster)**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Beskar.Jobs.Example.QuickStart): Demonstrates spinning up an MQTT broker, `JobScheduler`, `JobWorker`, and `JobClient`, registering a source-generated `[GeneratedJobHandler]` class, and streaming real-time progress updates (`WatchJobStatusAsync`) and typed results.
-  - [**Source-Generated Handlers & Chained Continuations**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Beskar.Jobs.Example.GeneratedContinuations): Showcases chaining multiple `[GeneratedJobHandler]` classes (`EnqueueGeneratedWithResultAsync` -> `EnqueueGeneratedContinuationWithResultAsync` -> `EnqueueGeneratedContinuationAsync`) across multiple specialized workers without string literals.
-  - [**Cron Schedules & DAG Continuation Workflows**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Beskar.Jobs.Example.CronAndWorkflows): Demonstrates a 3-stage ETL continuation pipeline (`Extract` -> `Transform` -> `Publish`) alongside recurring Cron/interval schedules (`ScheduleRecurringAsync`) with overlap protection.
-  - [**Retries, Cooperative Cancellation & LWT Failover**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Beskar.Jobs.Example.ResilienceAndFailover): Highlights automatic backoff retry scheduling on transient handler failures and mid-flight cooperative cancellation (`CancelJobAsync`).
-  - [**Multi-Process Distributed Cluster**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Distributed): A complete multi-process cluster where every component runs in its own isolated executable over TCP:
-    - [**Common**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Common): Shared cluster endpoint configuration, queue constants, and typed job argument/result contracts.
-    - [**Broker**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Broker): Standalone MQTT v5.0 server broker process handling job command RPCs, retained status streams, and worker Last Will and Testament (LWT) crash notifications.
-    - [**Scheduler**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Scheduler): Standalone `JobScheduler` coordinator process managing queues, Cron triggers, load-balanced worker selection, and automatic orphaned job recovery.
-    - [**Worker**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Worker): Horizontally scalable `JobWorker` node hosting source-generated `[GeneratedJobHandler]` handlers with live progress reporting.
-    - [**Client**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Client): Interactive producer client registering recurring schedules, submitting parent-child workflows, bursting parallel jobs across workers, and streaming real-time progress.
+- [**Simple Ping-Pong Message (Bare-metal)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Simple/Beskar.Bare.PingPongMessage): Demonstrates low-level server listener binding, client connection, and raw bidirectional message exchange using length-prefixed framing over `System.IO.Pipelines` using TCP.
+- [**Advanced Multi-Transport Chat Application**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Advanced): A complete chat application consisting of:
+  - [**Common**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Advanced/Beskar.Adv.Chat.Common): Reusable packet serialization and custom packet framing utilities.
+  - [**Server**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Advanced/Beskar.Adv.Chat.Server): Integrates a unified `ChatServerBuilder` to listen and accept chat sessions concurrently on TCP (9000), WebSockets (11000), and QUIC (12000).
+  - [**Client**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Advanced/Beskar.Adv.Chat.Client): An interactive console application allowing users to connect via their choice of protocol (TCP/WS/QUIC), receive recent chat history, and chat in real-time under a random username.
+- [**MQTT Managed Examples**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt): A set of projects demonstrating the high-level managed MQTT APIs:
+  - [**Simple Publish-Subscribe**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.SimplePubSub): A complete pub-sub flow showing how to spin up an MQTT broker, connect a sensor client (publisher) and dashboard client (subscriber) over TCP using MQTT v5.0.
+  - [**Generated Pub-Sub (Source Generator)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.GeneratedPubSub): Showcases how to use the high-performance MQTT Topic Source Generator to define compile-time validated topics and perform zero-allocation publishing using the generated `byte[]` format overloads.
+  - [**Quality of Service (QoS) Levels**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.QosLevels): Demonstrates publishing and subscribing messages with different QoS levels (QoS 0: At Most Once, QoS 1: At Least Once, QoS 2: Exactly Once) using wildcard topic filters.
+  - [**Authentication (v3 & v5 Challenges)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.Authentication): Highlights both simple username/password validation for MQTT v3.1.1 and advanced challenge-response authentication for MQTT v5.0.
+  - [**Client Reconnection & Event Handling**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.Reconnection): Shows how to register connection status events and implement custom auto-reconnection loops when connections are unexpectedly lost.
+  - [**Disconnection Safety & Persistence**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.DisconnectionSafety): Demonstrates persistent sessions, server-side JSON serialization/restoration of retained messages, and client-side offline queuing (FIFO and Last Message Buffering) with crash safety.
+  - [**Last Will and Testament (LWT)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.LastWill): Shows how to configure client Will messages and verify that the server automatically delivers them upon ungraceful connection loss while ignoring them on graceful disconnects.
+  - [**User Properties (Metadata)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.UserProperties): Demonstrates how to send and receive custom metadata headers (like trace context spans) using MQTT v5.0 User Properties.
+  - [**Topic Aliases (Bandwidth Optimization)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.TopicAliases): Illustrates how client and server negotiate and employ Topic Aliases to dramatically decrease packet sizes by substituting long topic paths with short integer codes.
+  - [**Acknowledged Publish (Request-Response)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.AcknowledgedPublish): Demonstrates how a publishing client sends a request message with `ResponseTopic` and `CorrelationData` requiring the receiving subscriber to acknowledge receipt and processing with an application-level response.
+  - [**JSON Async Streaming (await foreach)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.JsonStreaming): Demonstrates modern pull-based message consumption using `IAsyncEnumerable<T>` (`await foreach`), automatic re-subscription across connection drops, typed JSON deserialization, and one-shot condition awaiting with `WaitForJsonMessageAsync`.
+  - [**MessagePack Custom Decoder Streaming**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.MessagePackStreaming): Showcases high-throughput IoT binary telemetry streaming with a custom per-subscription `IMqttPayloadDecoder<T>` for MessagePack, multi-device wildcard filtering (`sensors/+/telemetry`), and one-shot alert interception.
+  - [**Node Registry (Retained Announcements & Last Will Cleanup)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Mqtt/Beskar.Mqtt.Example.NodeRegistry): Demonstrates announcing MQTT clients as a distributed node registry using retained JSON payloads paired with retained empty-payload Last Will and Testament (LWT) messages to automatically remove crashed nodes, plus live listing, role querying, and late-joining inspection.
+- [**Resilient Managed Examples**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Resilient): A set of projects demonstrating the high-level connection-resilient server and client wrappers:
+  - [**Resilient Chat Application**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Resilient): A complete chat application using the resilient wrappers with default `BeskarPacket` framing and automated JSON serialization:
+    - [**Common**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.Chat.Common): Contains shared message payloads and a JSON `ChatSerializer` implementing `IResilientSerializer`.
+    - [**Server**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.Chat.Server): Integrates `ResilientServer<BeskarPacket>` to accept, track, and broadcast chat messages over TCP port 9000.
+    - [**Client**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.Chat.Client): Interactive chat client using `ResilientClient<BeskarPacket>` that reconnects and re-authenticates/joins automatically when connection is lost.
+  - [**Simple Ping-Pong**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.PingPong): Demonstrates basic ping-pong message exchange using `ResilientServer` and `ResilientClient` with default framing over TCP port 9001.
+  - [**Authentication Challenge-Response**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Resilient/Beskar.Resilient.Authentication): Highlights pre-handshake HMAC-SHA256 signature challenge-response authentication, showing both success and server-denial test cases on TCP port 9002.
+- [**Raft Consensus Examples**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Raft): A set of projects demonstrating distributed state machine consensus:
+  - [**QuickStart (Embedded / Single-Node)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.QuickStart): Demonstrates configuring `RaftNode`, implementing `IRaftStateMachine`, listening to lifecycle events (`OnRoleChanged`, `OnLeaderChanged`, `OnEntryCommitted`), and submitting proposals.
+  - [**Distributed Key-Value Store**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.KeyValueStore): Demonstrates a 3-node cluster maintaining a strongly consistent replicated Key-Value store with `PUT` and `DEL` mutations over in-memory transport.
+  - [**Multi-Node TCP Cluster**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.TcpCluster): Shows a 3-node cluster communicating over real TCP sockets on distinct loopback ports (`11051`, `11052`, `11053`) with `TcpNetworkListener` and `TcpNetworkClient`.
+  - [**Persistent Storage & Recovery**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.PersistentStorage): Demonstrates crash-safe disk persistence using `FileRaftLogStorage` with `metadata.bin` and `raft.log`, shutting down the node, restarting, and recovering the full log and term.
+  - [**Leader Failover & Reinstallation**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.LeaderFailoverRejoin): Highlights a leader crash, automatic quorum election of a new leader, log commitments during partitions, revival of the crashed node, and automatic catch-up reinstallation.
+  - [**Log Compaction & Snapshotting**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Raft/Beskar.Raft.Example.SnapshotCompaction): Demonstrates state machine snapshotting (`TakeSnapshotAsync`/`RestoreSnapshotAsync`), log truncation, and restoring key-value state directly from snapshot blobs.
+- [**Telemetry & OpenTelemetry Console**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Telemetry/Beskar.Example.Telemetry): Demonstrates how to subscribe to all native telemetry meters using `MeterListener` or OpenTelemetry exporters, showing real-time event streaming and a live metrics summary dashboard as operations occur.
+- [**Datagram (Reliable UDP & Multi-Channel) Examples**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram):
+  - [**Multi-Peer Server & Channels (Beginner)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.MultiPeerServer): Demonstrates a multi-peer `DatagramHost` accepting multiple clients with handshake metadata validation, per-peer tags, mixed reliable/unreliable channels, and filtered broadcasting.
+  - [**Co-op Match Lobby (Intermediate)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.CoopMatchLobby): Cross-platform showcase of all 5 delivery modes under simulated WAN chaos, 16 KB multi-MTU fragmentation, `SendTo` subsets, mid-match NAT endpoint migration, adaptive congestion, clock sync, OpenTelemetry `DatagramMetrics`, and real-UDP NAT hole punching via `DatagramRendezvousServer`.
+  - [**Console Arena Game (Intermediate-Advanced)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.ArenaGame): Playable 30 Hz terminal listen-server & UDP client arena game with AEAD + PSK encryption across 4 channel delivery modes plus an automated real-UDP `demo` mode.
+  - [**2D Arena Game (Advanced - Windows)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Datagram/Beskar.Datagram.Example.ArenaGame2D): Full 60 Hz WinForms 2D multiplayer arena showcasing client-side prediction, server reconciliation, snapshot interpolation, 6x redundant input bundles, bounded hitbox-rewind lag compensation, and live UDP latency/jitter/loss fault injection.
+- [**Distributed Job Scheduling & Execution Examples**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs): A set of projects demonstrating distributed background job orchestration, Cron scheduling, DAG continuations, and real-time progress streaming over MQTT:
+  - [**QuickStart (In-Process Cluster)**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Beskar.Jobs.Example.QuickStart): Demonstrates spinning up an MQTT broker, `JobScheduler`, `JobWorker`, and `JobClient`, registering a source-generated `[GeneratedJobHandler]` class, and streaming real-time progress updates (`WatchJobStatusAsync`) and typed results.
+  - [**Source-Generated Handlers & Chained Continuations**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Beskar.Jobs.Example.GeneratedContinuations): Showcases chaining multiple `[GeneratedJobHandler]` classes (`EnqueueGeneratedWithResultAsync` -> `EnqueueGeneratedContinuationWithResultAsync` -> `EnqueueGeneratedContinuationAsync`) across multiple specialized workers without string literals.
+  - [**Cron Schedules & DAG Continuation Workflows**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Beskar.Jobs.Example.CronAndWorkflows): Demonstrates a 3-stage ETL continuation pipeline (`Extract` -> `Transform` -> `Publish`) alongside recurring Cron/interval schedules (`ScheduleRecurringAsync`) with overlap protection.
+  - [**Retries, Cooperative Cancellation & LWT Failover**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Beskar.Jobs.Example.ResilienceAndFailover): Highlights automatic backoff retry scheduling on transient handler failures and mid-flight cooperative cancellation (`CancelJobAsync`).
+  - [**Multi-Process Distributed Cluster**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Distributed): A complete multi-process cluster where every component runs in its own isolated executable over TCP:
+    - [**Common**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Common): Shared cluster endpoint configuration, queue constants, and typed job argument/result contracts.
+    - [**Broker**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Broker): Standalone MQTT v5.0 server broker process handling job command RPCs, retained status streams, and worker Last Will and Testament (LWT) crash notifications.
+    - [**Scheduler**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Scheduler): Standalone `JobScheduler` coordinator process managing queues, Cron triggers, load-balanced worker selection, and automatic orphaned job recovery.
+    - [**Worker**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Worker): Horizontally scalable `JobWorker` node hosting source-generated `[GeneratedJobHandler]` handlers with live progress reporting.
+    - [**Client**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples/Jobs/Distributed/Beskar.Jobs.Example.Distributed.Client): Interactive producer client registering recurring schedules, submitting parent-child workflows, bursting parallel jobs across workers, and streaming real-time progress.
 
 ---
 
 ## Documentation
 
-You can find detailed documentation for `Beskar.Networking` [here](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation).
+You can find detailed documentation for `Beskar.Networking` [here](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Documentation).
 
-- [**Basics & Architecture**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Basics): Overview of core interfaces (`INetworkListener`, `INetworkClient`, `INetworkSession`, `INetworkStream`).
-- [**MQTT Guides**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Mqtt):
-  - [Subscription Streaming & Managed Subscriptions](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/SubscriptionStreaming.md)
-  - [Publish and Subscribe Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/PubSub.md)
-  - [Auto-Reconnection & Client Events](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/Reconnection.md)
-  - [Disconnection Safety & Persistence](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/DisconnectionSafety.md)
-  - [Quality of Service (QoS) Levels](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/QosLevels.md)
-  - [Authentication Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/Authentication.md)
-  - [Last Will and Testament (LWT)](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/LastWill.md)
-  - [Topic Source Generator](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/TopicGenerator.md)
-  - [User Properties Metadata](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/UserProperties.md)
-  - [Topic Aliases Optimization](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Mqtt/TopicAliases.md)
-- [**Raft Consensus Guides**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Raft):
-  - [Raft Consensus Overview](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Raft/Overview.md)
-  - [Storage & Persistence Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Raft/StorageAndPersistence.md)
-  - [State Machine & Proposals Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Raft/StateMachineAndProposals.md)
-  - [Snapshotting & Log Compaction Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Raft/SnapshotAndCompaction.md)
-- [**Dedicated Transport Guides**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Transports):
-  - [TCP Transport Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Transports/Tcp.md)
-  - [WebSocket Transport Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Transports/Ws.md)
-  - [QUIC Transport Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Transports/Quic.md)
-  - [UDP Transport Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Transports/Udp.md)
-  - [Unix Domain Sockets (UDS) Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Transports/Uds.md)
-  - [Named Pipes Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Transports/NamedPipes.md)
-  - [In-Memory Transport Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Transports/Memory.md)
-- [**Datagram (Specialized Real-Time UDP & Channels) Guides**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Datagram):
-  - [Datagram Overview & Quick Start](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Datagram/Overview.md)
-  - [Delivery & Reliability Modes Guide](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Datagram/DeliveryModes.md)
-- [**Distributed Job Scheduling & Execution Guides**](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Documentation/Jobs):
-    - [Distributed Jobs Overview & Architecture](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/Overview.md)
-    - [Job Handlers, Source Generator & Progress Streaming](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/HandlersAndSourceGenerator.md)
-    - [Cron Scheduling & DAG Continuation Workflows](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/SchedulingAndWorkflows.md)
-    - [Worker Routing, Retries, Cancellation & LWT Failover](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/WorkerRoutingAndResilience.md)
-    - [Job Storage & Custom Database Persistence](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/StorageAndPersistence.md)
-- [**Telemetry Meters Reference**](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Telemetry/Meters.md): Detailed reference of all OpenTelemetry and `System.Diagnostics.Metrics` meters, instruments, types, units, and descriptions across MQTT, Resilient, and Transports.
+- [**Basics & Architecture**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Documentation/Basics): Overview of core interfaces (`INetworkListener`, `INetworkClient`, `INetworkSession`, `INetworkStream`).
+- [**MQTT Guides**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Documentation/Mqtt):
+  - [Subscription Streaming & Managed Subscriptions](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/SubscriptionStreaming.md)
+  - [Publish and Subscribe Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/PubSub.md)
+  - [Auto-Reconnection & Client Events](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/Reconnection.md)
+  - [Disconnection Safety & Persistence](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/DisconnectionSafety.md)
+  - [Quality of Service (QoS) Levels](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/QosLevels.md)
+  - [Authentication Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/Authentication.md)
+  - [Last Will and Testament (LWT)](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/LastWill.md)
+  - [Topic Source Generator](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/TopicGenerator.md)
+  - [User Properties Metadata](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/UserProperties.md)
+  - [Topic Aliases Optimization](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Mqtt/TopicAliases.md)
+- [**Raft Consensus Guides**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Documentation/Raft):
+  - [Raft Consensus Overview](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Raft/Overview.md)
+  - [Storage & Persistence Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Raft/StorageAndPersistence.md)
+  - [State Machine & Proposals Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Raft/StateMachineAndProposals.md)
+  - [Snapshotting & Log Compaction Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Raft/SnapshotAndCompaction.md)
+- [**Dedicated Transport Guides**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Documentation/Transports):
+  - [TCP Transport Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Transports/Tcp.md)
+  - [WebSocket Transport Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Transports/Ws.md)
+  - [QUIC Transport Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Transports/Quic.md)
+  - [UDP Transport Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Transports/Udp.md)
+  - [Unix Domain Sockets (UDS) Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Transports/Uds.md)
+  - [Named Pipes Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Transports/NamedPipes.md)
+  - [In-Memory Transport Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Transports/Memory.md)
+- [**Datagram (Specialized Real-Time UDP & Channels) Guides**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Documentation/Datagram):
+  - [Datagram Overview & Quick Start](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Datagram/Overview.md)
+  - [Delivery & Reliability Modes Guide](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Datagram/DeliveryModes.md)
+- [**Distributed Job Scheduling & Execution Guides**](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Documentation/Jobs):
+    - [Distributed Jobs Overview & Architecture](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/Overview.md)
+    - [Job Handlers, Source Generator & Progress Streaming](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/HandlersAndSourceGenerator.md)
+    - [Cron Scheduling & DAG Continuation Workflows](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/SchedulingAndWorkflows.md)
+    - [Worker Routing, Retries, Cancellation & LWT Failover](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/WorkerRoutingAndResilience.md)
+    - [Job Storage & Custom Database Persistence](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/StorageAndPersistence.md)
+- [**Telemetry Meters Reference**](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Telemetry/Meters.md): Detailed reference of all OpenTelemetry and `System.Diagnostics.Metrics` meters, instruments, types, units, and descriptions across MQTT, Resilient, and Transports.
 
-Or you can find examples directly [here](https://github.com/MarvinDrude/Beskar.Networking/tree/master/Examples).
+Or you can find examples directly [here](https://github.com/Beskar-Libraries/Beskar.Networking/tree/master/Examples).
 
 ## Performance Benchmarks
 
@@ -468,5 +468,13 @@ for building extremely fast network applications across multiple transport proto
 - **Built-in Chaos Simulator**: Battle-tested against latency jitter, packet loss, bandwidth caps, and data corruption.
 - **TLS/SSL Encryption**: Full native SSL/TLS wrapping for TCP and WebSocket transports out of the box.
 - **Non-blocking IO Queueing**: Highly-optimized custom IO queues (like `TcpIoQueueRegistry` / `TcpIoQueue`) to handle asynchronous reading and writing concurrently.
-- **Native OpenTelemetry & Metrics**: Built-in `System.Diagnostics.Metrics` meters tracking live active connections, streams, byte throughput, MQTT broker sessions/retries/retained messages, and resilient RTT/reconnections. See [Telemetry Meters Reference](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Telemetry/Meters.md).
+- **Native OpenTelemetry & Metrics**: Built-in `System.Diagnostics.Metrics` meters tracking live active connections, streams, byte throughput, MQTT broker sessions/retries/retained messages, and resilient RTT/reconnections. See [Telemetry Meters Reference](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Telemetry/Meters.md).
 - **Full MQTT**: Complete MQTT v3.1.1 and v5.0 server broker and client support over any transport.
+
+---
+
+## License
+
+Beskar.Networking is free and open-source software licensed under the [MIT License](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/LICENSE.md).
+
+Disclaimer: Beskar.Networking is an independent, free, open-source software project and is not affiliated with, endorsed by, or sponsored by The Walt Disney Company or Lucasfilm Ltd.

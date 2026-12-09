@@ -85,7 +85,7 @@ stateDiagram-v2
 
 ## 4. MQTT Topic Namespace & Wire Protocol
 
-All topics are compiled at build time using `[GeneratedMqttTopic]` inside [`JobTopics`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Topics/JobTopics.cs):
+All topics are compiled at build time using `[GeneratedMqttTopic]` inside [`JobTopics`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Topics/JobTopics.cs):
 
 | Topic Pattern | Direction | QoS | Retain | Purpose |
 | :--- | :--- | :---: | :---: | :--- |
@@ -181,7 +181,7 @@ public sealed partial class ImageResizeJobHandler : IJobHandlerWithResult<ImageR
 
 ## 6. Further Reading
 
-- [Job Handlers, Source Generator & Progress Streaming](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/HandlersAndSourceGenerator.md)
-- [Cron Scheduling & DAG Continuation Workflows](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/SchedulingAndWorkflows.md)
-- [Worker Routing, Retries, Cancellation & LWT Failover](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/WorkerRoutingAndResilience.md)
-- [Storage & Custom Database Persistence](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Documentation/Jobs/StorageAndPersistence.md)
+- [Job Handlers, Source Generator & Progress Streaming](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/HandlersAndSourceGenerator.md)
+- [Cron Scheduling & DAG Continuation Workflows](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/SchedulingAndWorkflows.md)
+- [Worker Routing, Retries, Cancellation & LWT Failover](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/WorkerRoutingAndResilience.md)
+- [Storage & Custom Database Persistence](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Documentation/Jobs/StorageAndPersistence.md)

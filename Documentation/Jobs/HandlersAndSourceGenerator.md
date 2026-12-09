@@ -47,7 +47,7 @@ Every running handler receives an `IJobExecutionContext<TArgs>` providing full e
 
 ## 2. Source-Generated Job Descriptors (`[GeneratedJobHandler]`)
 
-Decorating a `partial` handler class with `[GeneratedJobHandler(jobType, Queue = ...)]` triggers [`BeskarJobGenerator`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Generator/BeskarJobGenerator.cs) at compile time.
+Decorating a `partial` handler class with `[GeneratedJobHandler(jobType, Queue = ...)]` triggers [`BeskarJobGenerator`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Generator/BeskarJobGenerator.cs) at compile time.
 
 ### Declaring a Generated Handler
 
@@ -179,7 +179,7 @@ if (!result.Failed)
 
 ## 5. Custom Payload Serialization (`IJobPayloadSerializer`)
 
-By default, `Beskar.Jobs` uses [`JsonJobPayloadSerializer`](https://github.com/MarvinDrude/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Serialization/JsonJobPayloadSerializer.cs) (which also passes raw `byte[]` arguments through with zero JSON base64 overhead).
+By default, `Beskar.Jobs` uses [`JsonJobPayloadSerializer`](https://github.com/Beskar-Libraries/Beskar.Networking/blob/master/Jobs/Beskar.Jobs.Common/Serialization/JsonJobPayloadSerializer.cs) (which also passes raw `byte[]` arguments through with zero JSON base64 overhead).
 
 To use MessagePack, Protobuf, or MemoryPack, implement `IJobPayloadSerializer` and pass `.WithSerializer(...)` to `JobClientBuilder`, `JobWorkerBuilder`, and `JobSchedulerBuilder`:
 
