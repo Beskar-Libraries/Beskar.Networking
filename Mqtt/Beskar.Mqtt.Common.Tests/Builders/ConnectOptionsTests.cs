@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using Beskar.Memory.Writers;
 using Beskar.Mqtt.Common.Builders.Connecting;
@@ -352,5 +353,39 @@ public class ConnectOptionsTests
       await Assert.That(Encoding.UTF8.GetString(options.PasswordBytes.Span)).IsEqualTo("password");
       await Assert.That(Encoding.UTF8.GetString(options.WillTopicUtf8Bytes.Span)).IsEqualTo("will-topic");
       await Assert.That(options.WillPayload.ToArray()).IsEquivalentTo(new byte[] { 5, 6, 7 });
+   }
+
+   [Test]
+   public async Task NonIpEndPoint_SupportedAcrossBuilderCreateAndClone()
+   {
+      var udsEndPoint = new UnixDomainSocketEndPoint("/tmp/beskar-connect-options.sock");
+
+      var built = ConnectOptions.Create(udsEndPoint)
+         .WithClientId("non-ip-builder")
+         .WithProtocolVersion(MqttProtocolVersion.V50)
+         .Build();
+
+      await Assert.That(built.EndPoint).IsEqualTo(udsEndPoint);
+
+      var cloned = built.Clone();
+      await Assert.That(cloned.EndPoint).IsEqualTo(udsEndPoint);
+
+      var packet = new ConnectPacket
+      {
+         IsCleanSession = true,
+         KeepAliveInterval = 45,
+         ClientIdUtf8Bytes = new ReadOnlySequence<byte>("non-ip-packet"u8.ToArray()),
+         UsernameUtf8Bytes = ReadOnlySequence<byte>.Empty,
+         PasswordBytes = ReadOnlySequence<byte>.Empty,
+         PropertiesBytes = ReadOnlySequence<byte>.Empty,
+         HasWill = false,
+         WillTopicUtf8Bytes = ReadOnlySequence<byte>.Empty,
+         WillMessageBytes = ReadOnlySequence<byte>.Empty,
+         WillPropertiesBytes = ReadOnlySequence<byte>.Empty
+      };
+
+      var fromPacket = ConnectOptions.Create(in packet, MqttProtocolVersion.V50, udsEndPoint);
+      await Assert.That(fromPacket.EndPoint).IsEqualTo(udsEndPoint);
+      await Assert.That(Encoding.UTF8.GetString(fromPacket.ClientIdUtf8Bytes.Span)).IsEqualTo("non-ip-packet");
    }
 }

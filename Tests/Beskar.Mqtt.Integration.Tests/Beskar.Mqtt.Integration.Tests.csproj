@@ -16,6 +16,9 @@
       <ProjectReference Include="..\..\Mqtt\Beskar.Mqtt.Server\Beskar.Mqtt.Server.csproj"/>
       <ProjectReference Include="..\..\Mqtt\Beskar.Mqtt.Common\Beskar.Mqtt.Common.csproj"/>
       <ProjectReference Include="..\..\Beskar.Networking.Transports.Tcp\Beskar.Networking.Transports.Tcp.csproj"/>
+      <ProjectReference Include="..\..\Beskar.Networking.Transports.Memory\Beskar.Networking.Transports.Memory.csproj"/>
+      <ProjectReference Include="..\..\Beskar.Networking.Transports.NamedPipes\Beskar.Networking.Transports.NamedPipes.csproj"/>
+      <ProjectReference Include="..\..\Beskar.Networking.Transports.Uds\Beskar.Networking.Transports.Uds.csproj"/>
    </ItemGroup>
 
 </Project>

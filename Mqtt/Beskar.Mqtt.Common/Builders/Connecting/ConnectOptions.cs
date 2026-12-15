@@ -20,7 +20,7 @@ public sealed class ConnectOptions(int builderCapacity = -1)
    /// <summary>
    /// The endpoint of the MQTT Server to connect to.
    /// </summary>
-   public required IPEndPoint EndPoint { get; set; }
+   public required EndPoint EndPoint { get; set; }
 
    /// <summary>
    /// The auto-reconnection configuration for client connection drops.
@@ -300,13 +300,13 @@ public sealed class ConnectOptions(int builderCapacity = -1)
    /// <summary>
    /// Creates a new ConnectOptionsBuilder.
    /// </summary>
-   public static ConnectOptionsBuilder Create(IPEndPoint endPoint) => new(endPoint);
+   public static ConnectOptionsBuilder Create(EndPoint endPoint) => new(endPoint);
 
     /// <summary>
     /// Create a connect heap packet version of a stack instance
     /// </summary>
     public static ConnectOptions Create(in ConnectPacket packet, MqttProtocolVersion protocolVersion,
-       IPEndPoint endPoint)
+       EndPoint endPoint)
     {
        var options = new ConnectOptions
        {

@@ -14,7 +14,7 @@ namespace Beskar.Mqtt.Common.Builders.Connecting;
 /// <summary>
 /// A fluent builder for creating <see cref="ConnectOptions"/>.
 /// </summary>
-public sealed class ConnectOptionsBuilder(IPEndPoint endPoint, ConnectOptions? options = null)
+public sealed class ConnectOptionsBuilder(EndPoint endPoint, ConnectOptions? options = null)
    : UserPropertiesBaseOptionsBuilder<ConnectOptionsBuilder, ConnectOptions>(options ?? new ConnectOptions { EndPoint = endPoint })
 {
    /// <summary>
