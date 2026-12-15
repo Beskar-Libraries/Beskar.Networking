@@ -1,5 +1,5 @@
+using System.Buffers;
 using System.Net;
-using System.Reflection;
 using System.Text;
 using Beskar.Mqtt.Client;
 using Beskar.Mqtt.Common.Builders.Connecting;
@@ -7,6 +7,7 @@ using Beskar.Mqtt.Common.Builders.Disconnecting;
 using Beskar.Mqtt.Common.Builders.Publishing;
 using Beskar.Mqtt.Common.Builders.Subscribing;
 using Beskar.Mqtt.Protocol.Enums;
+using Beskar.Mqtt.Protocol.Packets;
 using Beskar.Mqtt.Server;
 using Beskar.Mqtt.Server.Internal;
 using Beskar.Mqtt.Server.Options;
@@ -205,7 +206,7 @@ public class MqttReceiveMaximumTests
 
       var port = ((IPEndPoint)server.Listeners[0].LocalAddress).Port;
 
-      var client = (MqttClient)MqttClientFactory.CreateTcp();
+      await using var client = (MqttClient)MqttClientFactory.CreateTcp();
 
       var disconnectTcs = new TaskCompletionSource<DisconnectReasonCode>(TaskCreationOptions.RunContinuationsAsynchronously);
       client.Events.OnClientDisconnected.Add((ctx, ct) =>
@@ -219,20 +220,28 @@ public class MqttReceiveMaximumTests
          EndPoint = new IPEndPoint(IPAddress.Loopback, port)
       });
 
-      // Bypass the client's own throttling semaphore using reflection
-      var semField = typeof(MqttClient).GetField("_inFlightSemaphore", BindingFlags.NonPublic | BindingFlags.Instance);
-      semField?.SetValue(client, null); // Disable client-side throttling
+      // Send two raw QoS 2 PUBLISH packets without replying with PUBREL for the first.
+      // The first increments server incoming in-flight to 1 and stays in-flight until PUBREL;
+      // the second deterministically exceeds the server's ReceiveMaximum of 1.
+      var topic = new ReadOnlySequence<byte>("test/serverexceed"u8.ToArray());
+      var payload = new ReadOnlySequence<byte>("Payload"u8.ToArray());
+      var publish1 = new PublishPacket
+      {
+         QualityOfService = QualityOfServiceType.ExactlyOnce,
+         PacketIdentifier = 1,
+         TopicUtf8Bytes = topic,
+         Payload = payload
+      };
+      var publish2 = new PublishPacket
+      {
+         QualityOfService = QualityOfServiceType.ExactlyOnce,
+         PacketIdentifier = 2,
+         TopicUtf8Bytes = topic,
+         Payload = payload
+      };
 
-      // Publish two QoS 2 messages. The first will increment in-flight to 1.
-      // The second will increment in-flight to 2, exceeding the server's ReceiveMaximum of 1.
-      var pubOptions = new PublishOptionsBuilder()
-         .WithTopic("test/serverexceed"u8)
-         .WithQualityOfService(QualityOfServiceType.ExactlyOnce)
-         .WithPayload("Payload")
-         .Build();
-
-      _ = client.PublishAsync(pubOptions);
-      _ = client.PublishAsync(pubOptions);
+      await client.SendAsync(in publish1);
+      await client.SendAsync(in publish2);
 
       // The server should disconnect the client with ReceiveMaximumExceeded (0x93)
       var reason = await disconnectTcs.Task.WaitAsync(TimeSpan.FromSeconds(30));
@@ -252,7 +261,7 @@ public class MqttReceiveMaximumTests
 
       var port = ((IPEndPoint)server.Listeners[0].LocalAddress).Port;
 
-      var subscriber = (MqttClient)MqttClientFactory.CreateTcp();
+      await using var subscriber = (MqttClient)MqttClientFactory.CreateTcp();
       var disconnectTcs = new TaskCompletionSource<DisconnectReasonCode>(TaskCreationOptions.RunContinuationsAsynchronously);
       subscriber.Events.OnClientDisconnected.Add((ctx, ct) =>
       {
@@ -260,54 +269,74 @@ public class MqttReceiveMaximumTests
          return ValueTask.CompletedTask;
       });
 
-      // Connect with ReceiveMaximum = 1
-      await subscriber.ConnectAsync(new ConnectOptions
+      // Hold acknowledgment of the first QoS 2 message so its incoming in-flight slot stays occupied
+      // deterministically while the second message arrives.
+      var firstReceivedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+      var holdAckTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+      subscriber.AddMessageReceiveHandler(async (ctx, ct) =>
       {
-         EndPoint = new IPEndPoint(IPAddress.Loopback, port),
-         ReceiveMaximum = 1
+         firstReceivedTcs.TrySetResult();
+         await holdAckTcs.Task.WaitAsync(ct);
       });
 
-      await subscriber.SubscribeAsync(new SubscribeOptionsBuilder()
-         .WithTopicFilter("test/clientexceed"u8, QualityOfServiceType.ExactlyOnce)
-         .Build());
-
-      // Get the session on the server and bypass throttling using reflection
-      using var clientsResult = await server.ClientSessions.GetClients();
-      MqttSession? subSession = null;
-      foreach (var c in clientsResult.WrittenSpan)
+      try
       {
-         if (c.IsConnected)
+         // Connect with ReceiveMaximum = 1
+         await subscriber.ConnectAsync(new ConnectOptions
          {
-            subSession = c.MqttSession;
-            break;
+            EndPoint = new IPEndPoint(IPAddress.Loopback, port),
+            ReceiveMaximum = 1
+         });
+
+         await subscriber.SubscribeAsync(new SubscribeOptionsBuilder()
+            .WithTopicFilter("test/clientexceed"u8, QualityOfServiceType.ExactlyOnce)
+            .Build());
+
+         // Get the session on the server and disable server-side throttling for this session
+         using var clientsResult = await server.ClientSessions.GetClients();
+         MqttSession? subSession = null;
+         foreach (var c in clientsResult.WrittenSpan)
+         {
+            if (c.IsConnected)
+            {
+               subSession = c.MqttSession;
+               break;
+            }
          }
+         await Assert.That(subSession).IsNotNull();
+         subSession!.ClientReceiveMaximum = 5;
+
+         // Publish two QoS 2 messages from a publisher client
+         await using var publisher = (MqttClient)MqttClientFactory.CreateTcp();
+         await publisher.ConnectAsync(new ConnectOptions
+         {
+            EndPoint = new IPEndPoint(IPAddress.Loopback, port)
+         });
+
+         var pubOptions = new PublishOptionsBuilder()
+            .WithTopic("test/clientexceed"u8)
+            .WithQualityOfService(QualityOfServiceType.ExactlyOnce)
+            .WithPayload("Payload")
+            .Build();
+
+         // Send the first publish and wait until the subscriber has it in flight (holding ack)
+         _ = publisher.PublishAsync(pubOptions);
+         await firstReceivedTcs.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+         // Now send the second publish; the subscriber's ReceiveMaximum of 1 is guaranteed to be exceeded
+         _ = publisher.PublishAsync(pubOptions);
+
+         // The subscriber client should detect that it has received more than 1 concurrent unacknowledged QoS 2 message
+         // and disconnect with ReceiveMaximumExceeded (0x93)
+         var reason = await disconnectTcs.Task.WaitAsync(TimeSpan.FromSeconds(30));
+         await Assert.That(reason).IsEqualTo(DisconnectReasonCode.ReceiveMaximumExceeded);
+
+         await publisher.DisconnectAsync(new DisconnectOptions());
       }
-      await Assert.That(subSession).IsNotNull();
-      subSession!.ClientReceiveMaximum = 5; // Disable server-side throttling for this session
-
-      // Publish two QoS 2 messages from a publisher client
-      var publisher = (MqttClient)MqttClientFactory.CreateTcp();
-      await publisher.ConnectAsync(new ConnectOptions
+      finally
       {
-         EndPoint = new IPEndPoint(IPAddress.Loopback, port)
-      });
-
-      var pubOptions = new PublishOptionsBuilder()
-         .WithTopic("test/clientexceed"u8)
-         .WithQualityOfService(QualityOfServiceType.ExactlyOnce)
-         .WithPayload("Payload")
-         .Build();
-
-      // Send both publishes concurrently
-      _ = publisher.PublishAsync(pubOptions);
-      _ = publisher.PublishAsync(pubOptions);
-
-      // The subscriber client should detect that it has received more than 1 concurrent unacknowledged QoS 2 message
-      // and disconnect with ReceiveMaximumExceeded (0x93)
-      var reason = await disconnectTcs.Task.WaitAsync(TimeSpan.FromSeconds(30));
-      await Assert.That(reason).IsEqualTo(DisconnectReasonCode.ReceiveMaximumExceeded);
-
-      await publisher.DisconnectAsync(new DisconnectOptions());
+         holdAckTcs.TrySetResult();
+      }
    }
 
    [Test]
