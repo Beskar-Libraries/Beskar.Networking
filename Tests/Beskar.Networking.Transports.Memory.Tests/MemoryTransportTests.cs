@@ -233,6 +233,50 @@ public class MemoryTransportTests
    }
 
    [Test]
+   public async Task MemorySession_ServerWritesThenDisposesBeforeClientReads_ClientShouldStillDrainBufferedDataCleanly()
+   {
+      var options = new MemoryTransportOptions();
+      var endpoint = new MemoryEndPoint($"drain-after-peer-dispose-{Guid.NewGuid():N}");
+      await using var listener = new MemoryNetworkListener(endpoint, options);
+      await listener.BindAsync();
+
+      await using var client = new MemoryNetworkClient(options);
+      var connectResult = await client.ConnectAsync(endpoint);
+      await Assert.That(connectResult.Failed).IsFalse();
+
+      var acceptResult = await listener.AcceptSessionAsync();
+      await Assert.That(acceptResult.Failed).IsFalse();
+
+      var clientSession = connectResult.Success!;
+      var serverSession = acceptResult.Success!;
+
+      var clientStream = (await clientSession.OpenStreamAsync()).Success!;
+      var serverStream = (await serverSession.AcceptStreamAsync()).Success!;
+
+      // Server writes a final frame (e.g. Disconnect) and disposes its session BEFORE client reads
+      var finalFrame = "graceful-disconnect-frame"u8.ToArray();
+      await serverStream.Transport.Output.WriteAsync(finalFrame);
+      await serverStream.Transport.Output.FlushAsync();
+      await serverStream.Transport.Output.CompleteAsync();
+      await serverSession.DisposeAsync();
+
+      // Peer session state must still reflect closure
+      await Assert.That(clientSession.SessionClosedToken.IsCancellationRequested).IsTrue();
+      await Assert.That(client.IsConnected).IsFalse();
+
+      // Client must still be able to drain all buffered bytes and observe clean EOF (no InvalidOperationException)
+      var readResult = await clientStream.Transport.Input.ReadAsync();
+      var received = readResult.Buffer.ToArray();
+      clientStream.Transport.Input.AdvanceTo(readResult.Buffer.End);
+
+      await Assert.That(received).IsEquivalentTo(finalFrame);
+      await Assert.That(readResult.IsCompleted).IsTrue();
+
+      await clientSession.DisposeAsync();
+      await listener.UnbindAsync();
+   }
+
+   [Test]
    public async Task MemoryClientServer_WithMeterListener_TracksConnectionsStreamsAndBytes()
    {
       long recordedConnectionsOpened = 0;

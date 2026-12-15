@@ -52,7 +52,9 @@ public sealed class MemoryNetworkSession : INetworkSession
 
    private MemoryNetworkStream? _stream;
    private MemoryNetworkSession? _peerSession;
+
    private int _disposed;
+   private int _inputCompleted;
 
    public MemoryNetworkSession(EndPoint localAddress, EndPoint remoteAddress, IDuplexPipe connection)
    {
@@ -107,50 +109,82 @@ public sealed class MemoryNetworkSession : INetworkSession
       return new ValueTask<Result<INetworkStream, NetworkCodeError>>(_stream);
    }
 
-   public async ValueTask DisposeAsync()
+   public ValueTask DisposeAsync()
+      => DisposeCoreAsync(completeInput: true);
+
+   private ValueTask OnPeerDisposedAsync()
+      => DisposeCoreAsync(completeInput: false);
+
+   private async ValueTask DisposeCoreAsync(bool completeInput)
    {
-      if (Interlocked.Exchange(ref _disposed, 1) == 1)
+      if (Interlocked.Exchange(ref _disposed, 1) == 0)
       {
-         return;
-      }
+         TransportMetrics.RecordConnectionClosed(TransportKind.Memory);
 
-      TransportMetrics.RecordConnectionClosed(TransportKind.Memory);
+         TraceLogger.LogInfo("Disposing active Memory session {0}", TraceLogOrigin.None, Id);
 
-      TraceLogger.LogInfo("Disposing active Memory session {0}", TraceLogOrigin.None, Id);
+         var peer = Interlocked.Exchange(ref _peerSession, null);
 
-      var peer = _peerSession;
-      _peerSession = null;
-
-      try
-      {
-         await _cts.CancelAsync();
-      }
-      catch
-      {
-         // Ignored
-      }
-
-      _cts.Dispose();
-
-      if (_stream is not null)
-      {
          try
          {
-            await _stream.DisposeAsync();
+            await _cts.CancelAsync();
          }
          catch
          {
             // Ignored
          }
-      }
 
-      try
-      {
-         await _connection.Output.CompleteAsync();
+         _cts.Dispose();
+
+         if (_stream is not null)
+         {
+            try
+            {
+               await _stream.DisposeAsync();
+            }
+            catch
+            {
+               // Ignored
+            }
+         }
+
+         try
+         {
+            await _connection.Output.CompleteAsync();
+         }
+         catch
+         {
+            // Ignored
+         }
+
+         if (completeInput)
+         {
+            await TryCompleteInputAsync();
+         }
+
+         if (peer is not null)
+         {
+            try
+            {
+               await peer.OnPeerDisposedAsync();
+            }
+            catch
+            {
+               // Ignored
+            }
+         }
       }
-      catch
+      else if (completeInput)
       {
-         // Ignored
+         await TryCompleteInputAsync();
+      }
+   }
+
+   private async ValueTask TryCompleteInputAsync()
+   {
+      if (Interlocked.Exchange(ref _inputCompleted, 1) == 1)
+      {
+         return;
       }
 
       try
@@ -160,18 +194,6 @@ public sealed class MemoryNetworkSession : INetworkSession
       catch
       {
          // Ignored
-      }
-
-      if (peer is not null)
-      {
-         try
-         {
-            await peer.DisposeAsync();
-         }
-         catch
-         {
-            // Ignored
-         }
       }
    }
 }
