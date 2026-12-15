@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
-using System.Net;
 using Beskar.Memory.Owners;
 using Beskar.Mqtt.Common.Builders.Connecting;
 using Beskar.Mqtt.Common.Builders.Disconnecting;
@@ -96,7 +95,7 @@ public sealed partial class ServerPacketHandler
 
       _client.ProtocolVersion = protocolVersion;
 
-      var result = ConnectOptions.Create(in packet, protocolVersion, (IPEndPoint)stream.Session.RemoteAddress);
+      var result = ConnectOptions.Create(in packet, protocolVersion, stream.Session.RemoteAddress);
       _client.PushControlPacket(result);
 
       return ValueTask.CompletedTask;
