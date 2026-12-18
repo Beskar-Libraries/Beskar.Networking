@@ -24,8 +24,11 @@ public class MqttClientCompatibilityTests
       try
       {
          container = new ContainerBuilder("eclipse-mosquitto:latest")
-            .WithPortBinding(1883, true) // Bind to random public host port
+            .WithPortBinding(1883, true)
             .WithResourceMapping(configBytes, "/mosquitto/config/mosquitto.conf")
+            .WithWaitStrategy(Wait.ForUnixContainer()
+               .UntilInternalTcpPortIsAvailable(1883)
+               .UntilExternalTcpPortIsAvailable(1883))
             .Build();
       }
       catch (Exception ex) when (ex.GetType().Name.Contains("Docker") || ex.Message.Contains("Docker") || ex.Message.Contains("docker_engine"))
@@ -64,9 +67,12 @@ public class MqttClientCompatibilityTests
             .WithTimeout(TimeSpan.FromSeconds(10))
             .Build();
 
-         // Connect
          var connectResult = await client.ConnectAsync(connectOptions);
-         await Assert.That(connectResult.Failed).IsFalse();
+         if (connectResult.Failed)
+         {
+            Assert.Fail($"MQTT connect failed: {connectResult.Error.Detail}");
+         }
+
          await Assert.That(client.IsConnected).IsTrue();
 
          // Subscribe
@@ -99,16 +105,10 @@ public class MqttClientCompatibilityTests
          await Assert.That(receivedMessages[0].Topic).IsEqualTo("test/compatibility/topic");
          await Assert.That(receivedMessages[0].Payload).IsEqualTo("Hello from Beskar MQTT Client!");
 
-         // Disconnect
          await client.DisposeAsync();
-      }
-      catch (Exception err)
-      {
-         Assert.Fail(err.Message);
       }
       finally
       {
-         // Clean up container
          await container.DisposeAsync();
       }
    }

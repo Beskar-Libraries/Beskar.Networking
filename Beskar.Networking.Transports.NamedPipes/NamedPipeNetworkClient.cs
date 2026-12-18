@@ -54,8 +54,13 @@ public sealed class NamedPipeNetworkClient(NamedPipeTransportOptions options)
             return new NetworkCodeError(-1, "EndPoint must be a NamedPipeEndPoint.");
          }
 
+         var serverName = !OperatingSystem.IsWindows()
+            && string.Equals(namedPipeEndPoint.ServerName, "localhost", StringComparison.OrdinalIgnoreCase)
+            ? "."
+            : namedPipeEndPoint.ServerName;
+
          pipeStream = new NamedPipeClientStream(
-            namedPipeEndPoint.ServerName,
+            serverName,
             namedPipeEndPoint.PipeName,
             System.IO.Pipes.PipeDirection.InOut,
             System.IO.Pipes.PipeOptions.Asynchronous

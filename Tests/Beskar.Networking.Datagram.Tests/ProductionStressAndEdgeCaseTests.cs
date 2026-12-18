@@ -227,15 +227,8 @@ public class ProductionStressAndEdgeCaseTests
 
          if (step == 42 && !p6Reconnected)
          {
-            // P6 reconnects!
             p6ReconnectTask = clients[5].ConnectAsync(hostEp, Encoding.UTF8.GetBytes("P6-Reconnect"));
             p6Reconnected = true;
-         }
-
-         if (p6ReconnectTask is not null && p6ReconnectTask.IsCompletedSuccessfully)
-         {
-            peers[5] = await p6ReconnectTask;
-            p6ReconnectTask = null;
          }
 
          // Host broadcasts mixed-channel match traffic
@@ -262,6 +255,18 @@ public class ProductionStressAndEdgeCaseTests
          hub.AdvanceAndDeliver(TimeSpan.FromMilliseconds(35));
 
          DrainAll();
+
+         if (p6ReconnectTask is not null && (p6ReconnectTask.IsCompleted || clients[5].PeerCount > 0))
+         {
+            peers[5] = await p6ReconnectTask.WaitAsync(TimeSpan.FromSeconds(5));
+            p6ReconnectTask = null;
+         }
+      }
+
+      if (p6ReconnectTask is not null)
+      {
+         peers[5] = await p6ReconnectTask.WaitAsync(TimeSpan.FromSeconds(5));
+         p6ReconnectTask = null;
       }
 
       // Final flush window for lossy P3/P4 to finish retransmits
