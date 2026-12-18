@@ -18,6 +18,7 @@ using Beskar.Utilities.Tracing;
 
 namespace Beskar.Mqtt.Common.Tests.Internal;
 
+[NotInParallel]
 public class MqttKeepAliveTests
 {
    [Test]
@@ -418,7 +419,7 @@ public class MqttKeepAliveTests
       var connectWriter = new System.Buffers.ArrayBufferWriter<byte>();
       new Beskar.Mqtt.Common.Encoders.Version5.PacketVersion5Encoder(connectWriter).WriteConnect(new ConnectOptions
       {
-         KeepAlivePeriod = 1, // 1.5s timeout deadline
+         KeepAlivePeriod = 2,
          ClientIdUtf8Bytes = "ka-slow-intercept"u8.ToArray(),
          CleanSession = true,
          EndPoint = (IPEndPoint)tcpListener.LocalAddress
@@ -431,8 +432,7 @@ public class MqttKeepAliveTests
 
       var sinceConnAck = System.Diagnostics.Stopwatch.StartNew();
 
-      // Send complete valid PUBLISH ~650ms after CONNECT (well before the 1.5s deadline)
-      await Task.Delay(650);
+      await Task.Delay(1500);
 
       var topic = "slow/intercept"u8;
       var payload = "hi"u8;
@@ -454,8 +454,7 @@ public class MqttKeepAliveTests
 
       await interceptStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
-      // Keep the interceptor stalled past the original 1.5s CONNECT deadline while keep-alive checks run
-      var remainingToCrossOriginalDeadline = TimeSpan.FromMilliseconds(1700) - sinceConnAck.Elapsed;
+      var remainingToCrossOriginalDeadline = TimeSpan.FromMilliseconds(3200) - sinceConnAck.Elapsed;
       if (remainingToCrossOriginalDeadline > TimeSpan.Zero)
       {
          await Task.Delay(remainingToCrossOriginalDeadline);
