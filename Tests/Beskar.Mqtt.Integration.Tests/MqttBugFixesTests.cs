@@ -182,6 +182,7 @@ public class MqttBugFixesTests
    }
 
    [Test]
+   [NotInParallel]
    public async Task MqttServerClient_WithMeterListener_TracksMqttMetrics()
    {
       long recordedClientsDelta = 0;

@@ -378,6 +378,7 @@ public class ResilientClientServerIntegrationTests
    }
 
    [Test]
+   [NotInParallel]
    public async Task ResilientClientServer_WithMeterListener_TracksResilientSessions()
    {
       long recordedSessionsDelta = 0;

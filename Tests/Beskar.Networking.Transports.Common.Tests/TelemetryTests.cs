@@ -6,6 +6,7 @@ using Beskar.Networking.Resilient.Common.Telemetry;
 
 namespace Beskar.Networking.Transports.Common.Tests;
 
+[NotInParallel]
 public class TelemetryTests
 {
    [Test]

@@ -9,6 +9,7 @@ using Beskar.Networking.Transports.Memory;
 
 namespace Beskar.Networking.Protocol.Tests;
 
+[NotInParallel]
 public class ResilientTelemetryTests
 {
    [Test]
@@ -50,10 +51,10 @@ public class ResilientTelemetryTests
 
       var endpoint = new MemoryEndPoint($"resilient_telemetry_{Guid.NewGuid():N}");
       var listener = new MemoryNetworkListener(endpoint, new MemoryTransportOptions());
-      var server = new ResilientServer<CustomMagicPacket>([listener], new ResilientServerOptions());
+      await using var server = new ResilientServer<CustomMagicPacket>([listener], new ResilientServerOptions());
       await server.StartAsync();
 
-      var client = ResilientClientFactory.CreateMemory<CustomMagicPacket>();
+      await using var client = ResilientClientFactory.CreateMemory<CustomMagicPacket>();
       using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
       var connectResult = await client.ConnectAsync(endpoint, cts.Token);
@@ -69,8 +70,6 @@ public class ResilientTelemetryTests
 
       await client.DisconnectAsync();
       await server.StopAsync();
-      await client.DisposeAsync();
-      await server.DisposeAsync();
    }
 
    [Test]
@@ -165,10 +164,10 @@ public class ResilientTelemetryTests
 
       var endpoint = new MemoryEndPoint($"resilient_server_telemetry_{Guid.NewGuid():N}");
       var listener = new MemoryNetworkListener(endpoint, new MemoryTransportOptions());
-      var server = new ResilientServer<CustomMagicPacket>([listener], new ResilientServerOptions());
+      await using var server = new ResilientServer<CustomMagicPacket>([listener], new ResilientServerOptions());
       await server.StartAsync();
 
-      var client = ResilientClientFactory.CreateMemory<CustomMagicPacket>();
+      await using var client = ResilientClientFactory.CreateMemory<CustomMagicPacket>();
       using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
       var connectResult = await client.ConnectAsync(endpoint, cts.Token);
@@ -178,7 +177,5 @@ public class ResilientTelemetryTests
 
       await client.DisconnectAsync();
       await server.StopAsync();
-      await client.DisposeAsync();
-      await server.DisposeAsync();
    }
 }

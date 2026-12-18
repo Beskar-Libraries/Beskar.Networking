@@ -397,13 +397,48 @@ public class OptionsSocketAndStreamConnectionTests
    private sealed class BlockingDuplexStream : Stream
    {
       private readonly MemoryStream _written = new();
+      private readonly Lock _sync = new();
       private int _flushesDuringStop;
-      private volatile bool _inStop;
+      private int _flushedBytes;
+      private int _expectedFlushedBytes = int.MaxValue;
+      private TaskCompletionSource? _flushedTcs;
+      private bool _inStop;
 
       public int FlushesDuringStop => Volatile.Read(ref _flushesDuringStop);
-      public byte[] WrittenBytes => _written.ToArray();
 
-      public void MarkStopStarted() => _inStop = true;
+      public byte[] WrittenBytes
+      {
+         get
+         {
+            lock (_sync)
+            {
+               return _written.ToArray();
+            }
+         }
+      }
+
+      public Task WaitForWriteAndFlushAsync(int expectedBytes)
+      {
+         lock (_sync)
+         {
+            if (_flushedBytes >= expectedBytes)
+            {
+               return Task.CompletedTask;
+            }
+
+            _expectedFlushedBytes = expectedBytes;
+            _flushedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            return _flushedTcs.Task;
+         }
+      }
+
+      public void MarkStopStarted()
+      {
+         lock (_sync)
+         {
+            _inStop = true;
+         }
+      }
 
       public override bool CanRead => true;
       public override bool CanSeek => false;
@@ -414,11 +449,24 @@ public class OptionsSocketAndStreamConnectionTests
 
       public override Task FlushAsync(CancellationToken cancellationToken)
       {
-         if (_inStop)
+         TaskCompletionSource? toComplete = null;
+
+         lock (_sync)
          {
-            Interlocked.Increment(ref _flushesDuringStop);
+            if (_inStop)
+            {
+               Interlocked.Increment(ref _flushesDuringStop);
+            }
+
+            _flushedBytes = (int)_written.Length;
+            if (_flushedTcs is not null && _flushedBytes >= _expectedFlushedBytes)
+            {
+               toComplete = _flushedTcs;
+               _flushedTcs = null;
+            }
          }
 
+         toComplete?.TrySetResult();
          return Task.CompletedTask;
       }
 
@@ -432,11 +480,22 @@ public class OptionsSocketAndStreamConnectionTests
 
       public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
       public override void SetLength(long value) => throw new NotSupportedException();
-      public override void Write(byte[] buffer, int offset, int count) => _written.Write(buffer, offset, count);
+
+      public override void Write(byte[] buffer, int offset, int count)
+      {
+         lock (_sync)
+         {
+            _written.Write(buffer, offset, count);
+         }
+      }
 
       public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
       {
-         _written.Write(buffer.Span);
+         lock (_sync)
+         {
+            _written.Write(buffer.Span);
+         }
+
          return ValueTask.CompletedTask;
       }
    }
@@ -544,6 +603,8 @@ public class OptionsSocketAndStreamConnectionTests
       var msg1 = "first-use"u8.ToArray();
       await conn.Output.WriteAsync(msg1, ct);
       await conn.Output.FlushAsync(ct);
+
+      await blocking.WaitForWriteAndFlushAsync(msg1.Length).WaitAsync(ct);
 
       blocking.MarkStopStarted();
       await conn.StopAsync();
