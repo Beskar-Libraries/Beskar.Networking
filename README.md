@@ -1,10 +1,6 @@
-<h1>
 <p align="center">
-   <img src="https://raw.githubusercontent.com/Beskar-Libraries/Beskar.Networking/master/Resources/banner.png" alt="Logo" width="256" />
-   <br />
-   Beskar.Networking
+   <img src="https://raw.githubusercontent.com/Beskar-Libraries/Beskar.Networking/master/Resources/banner.png" alt="Beskar.Networking" width="100%" />
 </p>
-</h1>
 <p align="center">
    Fast, <code>.NET 11</code> native, high-performance, low-allocation networking library.<br/>
    Built for modern <code>C#</code> includes TCP, WebSockets, QUIC, UDP, UDS, Named Pipes, Memory, and MQTT.<br/>
