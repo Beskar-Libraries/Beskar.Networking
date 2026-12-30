@@ -7,6 +7,8 @@ namespace Beskar.Networking.Protocol.Generators;
 [Generator]
 public partial class FramingProtocolGenerator : IIncrementalGenerator
 {
+   internal const string TrackingNameTransform = "FramingProtocolTransform";
+
    public void Initialize(IncrementalGeneratorInitializationContext context)
    {
       var typeDeclarations = context.SyntaxProvider
@@ -15,7 +17,8 @@ public partial class FramingProtocolGenerator : IIncrementalGenerator
             static (node, _) => IsSyntaxTargetForGeneration(node),
             static (ctx, token) => GetSemanticTargetForGeneration(ctx, token))
          .Where(static m => m is not null)
-         .Select(static (m, _) => m!.Value);
+         .Select(static (m, _) => m!.Value)
+         .WithTrackingName(TrackingNameTransform);
 
       context.RegisterSourceOutput(typeDeclarations, GenerateSourceForType);
    }

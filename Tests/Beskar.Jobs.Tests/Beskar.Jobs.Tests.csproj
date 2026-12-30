@@ -7,6 +7,7 @@
 
    <ItemGroup>
       <PackageReference Include="TUnit" />
+      <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
    </ItemGroup>
 
    <ItemGroup>
@@ -22,5 +23,11 @@
       <ProjectReference Include="..\..\Jobs\Beskar.Jobs.Scheduler\Beskar.Jobs.Scheduler.csproj" />
       <ProjectReference Include="..\..\Jobs\Beskar.Jobs.Generator\Beskar.Jobs.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
    </ItemGroup>
+
+   <Target Name="CopyJobGeneratorForTests" AfterTargets="Build">
+      <Copy SourceFiles="..\..\Jobs\Beskar.Jobs.Generator\bin\$(Configuration)\netstandard2.0\Beskar.Jobs.Generator.dll"
+            DestinationFolder="$(OutDir)"
+            SkipUnchangedFiles="true" />
+   </Target>
 
 </Project>

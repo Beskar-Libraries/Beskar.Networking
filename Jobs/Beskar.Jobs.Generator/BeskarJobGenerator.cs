@@ -7,6 +7,7 @@ namespace Beskar.Jobs.Generator;
 public partial class BeskarJobGenerator : IIncrementalGenerator
 {
    private const string AttributeFullName = "Beskar.Jobs.Common.Attributes.GeneratedJobHandlerAttribute";
+   internal const string TrackingNameTransform = "BeskarJobHandlerTransform";
 
    public void Initialize(IncrementalGeneratorInitializationContext context)
    {
@@ -16,7 +17,8 @@ public partial class BeskarJobGenerator : IIncrementalGenerator
             static (node, _) => IsSyntaxTargetForGeneration(node),
             static (ctx, token) => GetSemanticTargetForGeneration(ctx, token))
          .Where(static m => m is not null)
-         .Select(static (m, _) => m!.Value);
+         .Select(static (m, _) => m!.Value)
+         .WithTrackingName(TrackingNameTransform);
 
       context.RegisterSourceOutput(typeDeclarations, GenerateSourceForType);
    }

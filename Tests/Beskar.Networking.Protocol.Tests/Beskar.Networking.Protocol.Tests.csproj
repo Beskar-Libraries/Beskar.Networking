@@ -7,6 +7,7 @@
 
    <ItemGroup>
       <PackageReference Include="TUnit"/>
+      <PackageReference Include="Microsoft.CodeAnalysis.CSharp"/>
    </ItemGroup>
 
    <ItemGroup>
@@ -16,5 +17,11 @@
       <ProjectReference Include="..\..\Common\Beskar.Networking.Resilient.Client\Beskar.Networking.Resilient.Client.csproj"/>
       <ProjectReference Include="..\..\Common\Beskar.Networking.Resilient.Server\Beskar.Networking.Resilient.Server.csproj"/>
    </ItemGroup>
+
+   <Target Name="CopyProtocolGeneratorForTests" AfterTargets="Build">
+      <Copy SourceFiles="..\..\Common\Beskar.Networking.Protocol.Generators\bin\$(Configuration)\netstandard2.0\Beskar.Networking.Protocol.Generators.dll"
+            DestinationFolder="$(OutDir)"
+            SkipUnchangedFiles="true" />
+   </Target>
 
 </Project>
