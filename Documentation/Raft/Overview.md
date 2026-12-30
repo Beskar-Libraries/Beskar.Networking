@@ -1,6 +1,6 @@
 # Raft Consensus Engine Overview
 
-The `Beskar.Networking.Raft` package provides a high-performance, low-allocation, transport-agnostic implementation of the **Raft Distributed Consensus Protocol** built natively for **.NET 10**.
+The `Beskar.Networking.Raft` package provides a high-performance, low-allocation, transport-agnostic implementation of the **Raft Distributed Consensus Protocol** built natively for **.NET 11**.
 
 It enables distributed clusters to maintain a strongly consistent, replicated append-only log across multiple nodes over any network transport provided by `Beskar.Networking` (TCP, QUIC, Named Pipes, Unix Domain Sockets, or In-Memory).
 
