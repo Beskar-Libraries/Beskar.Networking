@@ -6,6 +6,7 @@ using Beskar.Mqtt.Protocol.Enums;
 using Beskar.Mqtt.Protocol.Extensions;
 using Beskar.Mqtt.Protocol.Packets;
 using Beskar.Networking.Abstractions.Options;
+using Beskar.Networking.Abstractions.Utilities;
 
 namespace Beskar.Mqtt.Common.Builders.Connecting;
 
@@ -21,6 +22,11 @@ public sealed class ConnectOptions(int builderCapacity = -1)
    /// The endpoint of the MQTT Server to connect to.
    /// </summary>
    public required EndPoint EndPoint { get; set; }
+
+   /// <summary>
+   /// Optional target URI used when connecting over URI-aware transports (such as WebSockets or scheme-driven TLS).
+   /// </summary>
+   public Uri? Uri { get; set; }
 
    /// <summary>
    /// The auto-reconnection configuration for client connection drops.
@@ -241,6 +247,7 @@ public sealed class ConnectOptions(int builderCapacity = -1)
       CredentialsProvider = null;
       AuthenticationHandler = null;
       AutoReconnect = null;
+      Uri = null;
    }
 
    /// <summary>
@@ -252,6 +259,7 @@ public sealed class ConnectOptions(int builderCapacity = -1)
       var clone = new ConnectOptions(_builderCapacity)
       {
          EndPoint = EndPoint,
+         Uri = Uri,
          AutoReconnect = AutoReconnect,
          ProtocolVersion = ProtocolVersion,
          CleanSession = CleanSession,
@@ -297,10 +305,34 @@ public sealed class ConnectOptions(int builderCapacity = -1)
       return clone;
    }
 
-   /// <summary>
-   /// Creates a new ConnectOptionsBuilder.
-   /// </summary>
+   /// <summary>Creates a new <see cref="ConnectOptionsBuilder"/> targeting the specified <see cref="EndPoint"/>.</summary>
    public static ConnectOptionsBuilder Create(EndPoint endPoint) => new(endPoint);
+
+   /// <summary>Creates a new <see cref="ConnectOptionsBuilder"/> targeting the specified host name or IP literal and port.</summary>
+   public static ConnectOptionsBuilder Create(string host, int port)
+      => new(NetworkEndPointParser.Create(host, port));
+
+   /// <summary>Creates a new <see cref="ConnectOptionsBuilder"/> targeting the specified absolute MQTT/WS/TCP/QUIC <see cref="Uri"/>.</summary>
+   public static ConnectOptionsBuilder Create(Uri uri)
+   {
+      var parsed = NetworkEndPointParser.ParseUri(uri);
+      if (parsed.Scheme is "udp")
+      {
+         throw new ArgumentException("URI scheme 'udp' is not supported for MQTT connections.", nameof(uri));
+      }
+
+      return new ConnectOptionsBuilder(
+         parsed.EndPoint,
+         new ConnectOptions
+         {
+            EndPoint = parsed.EndPoint,
+            Uri = uri
+         });
+   }
+
+   /// <summary>Creates a new <see cref="ConnectOptionsBuilder"/> targeting the specified absolute URI string.</summary>
+   public static ConnectOptionsBuilder Create(string uri)
+      => Create(NetworkEndPointParser.ParseAbsoluteUri(uri));
 
     /// <summary>
     /// Create a connect heap packet version of a stack instance
