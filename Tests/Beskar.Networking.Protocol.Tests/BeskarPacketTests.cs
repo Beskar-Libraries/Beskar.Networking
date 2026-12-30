@@ -150,7 +150,7 @@ public class BeskarPacketTests
       };
 
       await Assert.That(connectPacket.TryGetPayload<ConnectPacketPayload>(out var connectRead)).IsTrue();
-      await Assert.That(connectRead).IsNotEqualTo(null);
+      await Assert.That(connectRead).IsNotNull();
       await Assert.That(connectRead!.KeepAliveSeconds).IsEqualTo((ushort)60);
 
       // DisconnectPacketPayload
@@ -171,7 +171,7 @@ public class BeskarPacketTests
       };
 
       await Assert.That(disconnectPacket.TryGetPayload<DisconnectPacketPayload>(out var disconnectRead)).IsTrue();
-      await Assert.That(disconnectRead).IsNotEqualTo(null);
+      await Assert.That(disconnectRead).IsNotNull();
       await Assert.That(disconnectRead!.ReasonCode).IsEqualTo((byte)0x80);
       await Assert.That(disconnectRead.ReasonString).IsEqualTo("Normal Shutdown");
 
@@ -193,7 +193,7 @@ public class BeskarPacketTests
       };
 
       await Assert.That(authPacket.TryGetPayload<AuthenticatePacketPayload>(out var authRead)).IsTrue();
-      await Assert.That(authRead).IsNotEqualTo(null);
+      await Assert.That(authRead).IsNotNull();
       await Assert.That(authRead!.AuthMethod).IsEqualTo("PLAIN");
       await Assert.That(authRead.AuthData).IsEquivalentTo("SecretData"u8.ToArray());
    }

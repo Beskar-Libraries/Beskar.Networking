@@ -127,8 +127,6 @@ var pubRes = await mqttClient.PublishAsync(pub);
 
 while (true) await Task.Delay(TimeSpan.FromHours(24));
 
-return;
-
 public sealed class AuthHandler : IMqttAuthenticationHandler
 {
    public async Task<VoidResult<StringError>> ExecuteAsync(

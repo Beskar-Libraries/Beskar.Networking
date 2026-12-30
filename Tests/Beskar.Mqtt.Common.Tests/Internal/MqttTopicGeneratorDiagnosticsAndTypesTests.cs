@@ -1,4 +1,5 @@
 using System.Reflection;
+using Beskar.Memory.Writers;
 using Beskar.Mqtt.Common.Generators;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -35,9 +36,12 @@ public sealed class MqttTopicGeneratorDiagnosticsAndTypesTests
       var syntaxTree = CSharpSyntaxTree.ParseText(source);
 
       var referencePaths = AppDomain.CurrentDomain.GetAssemblies()
-         .Where(static a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
+         .Where(static a => !a.IsDynamic
+            && !string.IsNullOrEmpty(a.Location)
+            && !string.Equals(a.GetName().Name, "Beskar.Mqtt.Common.Generators", StringComparison.OrdinalIgnoreCase))
          .Select(static a => a.Location)
          .Append(typeof(GeneratedMqttTopicAttribute).Assembly.Location)
+         .Append(typeof(ByteWriter).Assembly.Location)
          .Distinct(StringComparer.OrdinalIgnoreCase);
 
       var references = referencePaths

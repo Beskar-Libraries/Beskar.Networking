@@ -74,7 +74,7 @@ public class ResilientAuthHandshakeTests
       await ctx.SendAuthenticateAsync(challengePayload, ct);
 
       var responsePayload = await ctx.ReceiveAuthenticateAsync(ct);
-      if (responsePayload == null ||
+      if (responsePayload?.AuthData is null ||
           Encoding.UTF8.GetString(responsePayload.AuthData) != "valid-signature-100") ctx.Deny();
    }
 
@@ -82,6 +82,7 @@ public class ResilientAuthHandshakeTests
       CancellationToken ct)
    {
       if (ctx.ChallengePayload.AuthMethod == "HMAC-SHA256" &&
+          ctx.ChallengePayload.AuthData is not null &&
           Encoding.UTF8.GetString(ctx.ChallengePayload.AuthData) == "challenge-nonce-100")
       {
          var responsePayload = new AuthenticatePacketPayload
@@ -140,7 +141,7 @@ public class ResilientAuthHandshakeTests
       await ctx.SendAuthenticateAsync(challengePayload, ct);
 
       var responsePayload = await ctx.ReceiveAuthenticateAsync(ct);
-      if (responsePayload == null ||
+      if (responsePayload?.AuthData is null ||
           Encoding.UTF8.GetString(responsePayload.AuthData) != "valid-signature-200") ctx.Deny();
    }
 
@@ -240,7 +241,7 @@ public class ResilientAuthHandshakeTests
       }, ct);
 
       var resp1 = await ctx.ReceiveAuthenticateAsync(ct);
-      if (resp1 == null || Encoding.UTF8.GetString(resp1.AuthData) != "step-1-proof")
+      if (resp1?.AuthData is null || Encoding.UTF8.GetString(resp1.AuthData) != "step-1-proof")
       {
          ctx.Deny();
          return;
@@ -254,13 +255,15 @@ public class ResilientAuthHandshakeTests
       }, ct);
 
       var resp2 = await ctx.ReceiveAuthenticateAsync(ct);
-      if (resp2 == null || Encoding.UTF8.GetString(resp2.AuthData) != "step-2-ack") ctx.Deny();
+      if (resp2?.AuthData is null || Encoding.UTF8.GetString(resp2.AuthData) != "step-2-ack") ctx.Deny();
    }
 
    private static async ValueTask HandleClientAuthMultiStep(ResilientClientAuthenticateContext<BeskarPacket> ctx,
       CancellationToken ct)
    {
-      var authDataStr = Encoding.UTF8.GetString(ctx.ChallengePayload.AuthData);
+      var authDataStr = ctx.ChallengePayload.AuthData is not null
+         ? Encoding.UTF8.GetString(ctx.ChallengePayload.AuthData)
+         : string.Empty;
       if (authDataStr == "step-1-nonce")
          await ctx.SendAuthenticateResponseAsync(new AuthenticatePacketPayload
          {
