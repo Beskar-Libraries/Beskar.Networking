@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Beskar.Mqtt.Common.Handlers.Contexts;
@@ -13,9 +14,14 @@ namespace Beskar.Mqtt.Common.Extensions;
 /// </summary>
 public static class MqttClientStreamingExtensions
 {
+   private const string ReflectionSerializationMessage =
+      "Reflection-based JSON deserialization is not trim or NativeAOT compatible. Use the JsonTypeInfo<T> overload instead.";
+
    /// <summary>
    /// Subscribes to an MQTT topic filter and returns an async stream of JSON-deserialized objects of type <typeparamref name="T"/>.
    /// </summary>
+   [RequiresUnreferencedCode(ReflectionSerializationMessage)]
+   [RequiresDynamicCode(ReflectionSerializationMessage)]
    public static IAsyncEnumerable<T> SubscribeJsonStream<T>(
       this IMqttClient client,
       string topicFilter,
@@ -49,6 +55,8 @@ public static class MqttClientStreamingExtensions
    /// Registers a topic-scoped callback that receives JSON-deserialized objects of type <typeparamref name="T"/>.
    /// Automatically re-subscribes on reconnect and unsubscribes when the returned token is disposed.
    /// </summary>
+   [RequiresUnreferencedCode(ReflectionSerializationMessage)]
+   [RequiresDynamicCode(ReflectionSerializationMessage)]
    public static Task<IAsyncDisposable> SubscribeJsonTopicAsync<T>(
       this IMqttClient client,
       string topicFilter,
@@ -81,6 +89,8 @@ public static class MqttClientStreamingExtensions
    /// <summary>
    /// Awaits the next JSON message matching the topic filter and optional predicate.
    /// </summary>
+   [RequiresUnreferencedCode(ReflectionSerializationMessage)]
+   [RequiresDynamicCode(ReflectionSerializationMessage)]
    public static Task<T> WaitForJsonMessageAsync<T>(
       this IMqttClient client,
       string topicFilter,

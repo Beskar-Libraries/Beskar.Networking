@@ -26,6 +26,7 @@ using Beskar.Mqtt.Protocol.Interfaces;
 using Beskar.Mqtt.Protocol.Packets;
 using Beskar.Mqtt.Protocol.Results;
 using Beskar.Networking.Abstractions.Enums;
+using Beskar.Networking.Abstractions.Extensions;
 using Beskar.Networking.Abstractions.Interfaces;
 using Beskar.Utilities.Tracing;
 using Beskar.Mqtt.Client.Internal;
@@ -360,7 +361,9 @@ public sealed partial class MqttClient : IMqttClient, IMqttPacketSender
    {
       var clientToken = GetClientToken();
       using var combined = CancellationTokenSource.CreateLinkedTokenSource(ct, clientToken);
-      var connectRes = await _networkClient.ConnectAsync(_connectOptions.EndPoint, combined.Token);
+      var connectRes = _connectOptions.Uri is not null
+         ? await _networkClient.ConnectAsync(_connectOptions.Uri, combined.Token)
+         : await _networkClient.ConnectAsync(_connectOptions.EndPoint, combined.Token);
 
       if (connectRes.Failed)
       {

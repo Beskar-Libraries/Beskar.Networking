@@ -12,7 +12,9 @@ public static class TcpClientExtensions
          configure?.Invoke(options);
 
          var client = new TcpNetworkClient(options);
-         return builder.UseConnector(async (endPoint, ct) => await client.ConnectAsync(endPoint, ct));
+         return builder
+            .UseConnector(client.ConnectAsync)
+            .UseUriConnector(client.ConnectAsync);
       }
    }
 }

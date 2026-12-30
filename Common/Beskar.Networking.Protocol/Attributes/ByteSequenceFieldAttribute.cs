@@ -6,7 +6,7 @@ namespace Beskar.Networking.Protocol.Attributes;
 /// <param name="lengthPropertyName">The name of the property used for the length of the byte sequence.</param>
 /// <param name="safeCopyData">
 /// If true, the byte sequence will be copied from the rented buffer into new heap allocated memory.
-/// (if not needed beyond the lifetime of the event handler, you can optimize to avoid the alloc & copy)
+/// (if not needed beyond the lifetime of the event handler, you can optimize to avoid the alloc and copy)
 /// </param>
 [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
 public sealed class ByteSequenceFieldAttribute(

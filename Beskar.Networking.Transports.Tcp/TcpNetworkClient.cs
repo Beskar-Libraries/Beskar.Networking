@@ -1,21 +1,23 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO.Pipelines;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
+using Beskar.Memory.Results;
+using Beskar.Networking.Abstractions.Enums;
 using Beskar.Networking.Abstractions.Errors;
 using Beskar.Networking.Abstractions.Interfaces;
 using Beskar.Networking.Abstractions.Models;
-using Beskar.Utilities.Tracing;
-using Beskar.Memory.Results;
-using Beskar.Networking.Abstractions.Enums;
-using System.Diagnostics;
 using Beskar.Networking.Abstractions.Telemetry;
+using Beskar.Networking.Abstractions.Utilities;
+using Beskar.Networking.Transports.Common.Options;
+using Beskar.Utilities.Tracing;
 
 namespace Beskar.Networking.Transports.Tcp;
 
 public sealed class TcpNetworkClient(TcpTransportOptions options)
-   : INetworkClient
+   : IUriNetworkClient
 {
    public TransportKind Transport => TransportKind.Tcp;
 
@@ -42,8 +44,40 @@ public sealed class TcpNetworkClient(TcpTransportOptions options)
 
    private TcpNetworkSession? _activeSession;
 
-   public async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+   /// <inheritdoc />
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
       EndPoint endPoint, CancellationToken ct = default)
+   {
+      ArgumentNullException.ThrowIfNull(endPoint);
+      var targetHost = endPoint is DnsEndPoint dns ? dns.Host : null;
+      return ConnectCoreAsync(endPoint, useSslOverride: null, targetHostFallback: targetHost, ct);
+   }
+
+   /// <inheritdoc />
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+      Uri uri, CancellationToken ct = default)
+   {
+      var parsed = NetworkEndPointParser.ParseUri(uri, TransportKind.Tcp);
+
+      if (_options.UseSsl && !parsed.UseTls)
+      {
+         throw new ArgumentException(
+            $"Cannot connect to an unencrypted '{parsed.Scheme}' URI when UseSsl is enabled on TcpTransportOptions.",
+            nameof(uri));
+      }
+
+      return ConnectCoreAsync(
+         parsed.EndPoint,
+         useSslOverride: parsed.UseTls ? true : null,
+         targetHostFallback: parsed.Host,
+         ct);
+   }
+
+   private async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectCoreAsync(
+      EndPoint endPoint,
+      bool? useSslOverride,
+      string? targetHostFallback,
+      CancellationToken ct)
    {
       Socket? socket = null;
       Stream? stream = null;
@@ -59,13 +93,19 @@ public sealed class TcpNetworkClient(TcpTransportOptions options)
          await socket.ConnectAsync(endPoint, ct);
          TraceLogger.LogClientInfo("TCP ConnectAsync: Socket successfully connected to {0} (Local: {1})", socket.RemoteEndPoint, socket.LocalEndPoint);
 
-         if (_options.UseSsl)
+         var useSsl = useSslOverride ?? _options.UseSsl;
+         if (useSsl)
          {
             TraceLogger.LogClientInfo("TCP ConnectAsync: Starting SSL client authentication for {0}", endPoint);
             var networkStream = new NetworkStream(socket, ownsSocket: true);
             var sslStream = new SslStream(networkStream, leaveInnerStreamOpen: false);
 
-            var sslOptions = _options.SslClientOptions ?? _options.StreamOptions.SslClientOptions;
+            var configuredSslOptions = _options.SslClientOptions ?? _options.StreamOptions.SslClientOptions;
+            var sslOptions = SslClientOptionsHelper.WithTargetHostFallback(
+               configuredSslOptions,
+               targetHostFallback,
+               createDefaultIfNull: useSslOverride == true);
+
             if (sslOptions is null)
             {
                await sslStream.DisposeAsync();

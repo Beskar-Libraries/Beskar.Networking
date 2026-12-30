@@ -2,6 +2,7 @@
   <Folder Name="/Additional Files/">
     <File Path=".gitattributes" />
     <File Path=".gitignore" />
+    <File Path="CodeStyle.md" />
     <File Path="CONTRIBUTING.md" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
@@ -181,7 +182,6 @@
   </Folder>
   <Folder Name="/Mqtt/">
     <Project Path="Mqtt/Beskar.Mqtt.Client/Beskar.Mqtt.Client.csproj" />
-    <Project Path="Mqtt/Beskar.Mqtt.Common.Tests/Beskar.Mqtt.Common.Tests.csproj" />
     <Project Path="Mqtt/Beskar.Mqtt.Common/Beskar.Mqtt.Common.csproj" />
     <Project Path="Mqtt/Beskar.Mqtt.Protocol/Beskar.Mqtt.Protocol.csproj" />
     <Project Path="Mqtt/Beskar.Mqtt.Server/Beskar.Mqtt.Server.csproj" />
@@ -201,6 +201,7 @@
     <Project Path="Tests/Beskar.Networking.Transports.Uds.Tests/Beskar.Networking.Transports.Uds.Tests.csproj" />
     <Project Path="Tests/Beskar.Networking.Transports.NamedPipes.Tests/Beskar.Networking.Transports.NamedPipes.Tests.csproj" />
     <Project Path="Tests/Beskar.Networking.Transports.Memory.Tests/Beskar.Networking.Transports.Memory.Tests.csproj" />
+    <Project Path="Tests/Beskar.Mqtt.Common.Tests/Beskar.Mqtt.Common.Tests.csproj" />
     <Project Path="Tests/Beskar.Mqtt.Integration.Tests/Beskar.Mqtt.Integration.Tests.csproj" />
     <Project Path="Tests/Beskar.Networking.Protocol.Tests/Beskar.Networking.Protocol.Tests.csproj" />
     <Project Path="Tests/Beskar.Networking.Raft.Tests/Beskar.Networking.Raft.Tests.csproj" />

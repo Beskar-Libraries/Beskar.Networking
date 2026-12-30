@@ -2,20 +2,22 @@ using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Quic;
 using System.Net.Security;
+using Beskar.Memory.Results;
+using Beskar.Networking.Abstractions.Enums;
 using Beskar.Networking.Abstractions.Errors;
 using Beskar.Networking.Abstractions.Interfaces;
 using Beskar.Networking.Abstractions.Models;
-using Beskar.Utilities.Tracing;
-using Beskar.Memory.Results;
-using Beskar.Networking.Abstractions.Enums;
 using Beskar.Networking.Abstractions.Telemetry;
+using Beskar.Networking.Abstractions.Utilities;
+using Beskar.Networking.Transports.Common.Options;
+using Beskar.Utilities.Tracing;
 
 namespace Beskar.Networking.Transports.Quic;
 
 /// <summary>
 /// A high-performance QUIC client implementation built on native System.Net.Quic.
 /// </summary>
-public sealed class QuicNetworkClient : INetworkClient
+public sealed class QuicNetworkClient : IUriNetworkClient
 {
    public TransportKind Transport => TransportKind.Quic;
 
@@ -40,7 +42,6 @@ public sealed class QuicNetworkClient : INetworkClient
    private readonly QuicTransportOptions _options;
    private readonly QuicIoQueueRegistry _ioQueueRegistry;
    private readonly SslClientAuthenticationOptions _clientAuthOptions;
-   private readonly QuicClientConnectionOptions _clientConnectionOptions;
 
    private QuicNetworkSession? _activeSession;
 
@@ -53,27 +54,27 @@ public sealed class QuicNetworkClient : INetworkClient
       var alpn = new SslApplicationProtocol(_options.AlpnProtocol);
       _clientAuthOptions.ApplicationProtocols ??= [alpn];
       _clientAuthOptions.RemoteCertificateValidationCallback ??= (sender, cert, chain, errors) => true;
-
-      _clientConnectionOptions = new QuicClientConnectionOptions
-      {
-         DefaultStreamErrorCode = _options.DefaultStreamErrorCode,
-         DefaultCloseErrorCode = _options.DefaultCloseErrorCode,
-         MaxInboundBidirectionalStreams = _options.MaxInboundBidirectionalStreams,
-         MaxInboundUnidirectionalStreams = _options.MaxInboundUnidirectionalStreams,
-         ClientAuthenticationOptions = _clientAuthOptions,
-         IdleTimeout = _options.IdleTimeout,
-         HandshakeTimeout = _options.HandshakeTimeout
-      };
-
-      if (_options.KeepAliveInterval.HasValue)
-      {
-         _clientConnectionOptions.KeepAliveInterval = _options.KeepAliveInterval.Value;
-      }
    }
 
    /// <inheritdoc />
-   public async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
       EndPoint endPoint, CancellationToken ct = default)
+   {
+      ArgumentNullException.ThrowIfNull(endPoint);
+      var targetHost = endPoint is DnsEndPoint dns ? dns.Host : null;
+      return ConnectCoreAsync(endPoint, targetHost, ct);
+   }
+
+   /// <inheritdoc />
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+      Uri uri, CancellationToken ct = default)
+   {
+      var parsed = NetworkEndPointParser.ParseUri(uri, TransportKind.Quic);
+      return ConnectCoreAsync(parsed.EndPoint, parsed.Host, ct);
+   }
+
+   private async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectCoreAsync(
+      EndPoint endPoint, string? targetHostFallback, CancellationToken ct)
    {
       if (!QuicConnection.IsSupported)
       {
@@ -84,8 +85,27 @@ public sealed class QuicNetworkClient : INetworkClient
       {
          TraceLogger.LogClientInfo("QUIC ConnectAsync: Initiating QUIC connection to {0} (ALPN: {1})", endPoint, _options.AlpnProtocol);
 
-         _clientConnectionOptions.RemoteEndPoint = endPoint;
-         var connection = await QuicConnection.ConnectAsync(_clientConnectionOptions, ct);
+         var authOptions = SslClientOptionsHelper.WithTargetHostFallback(_clientAuthOptions, targetHostFallback)
+            ?? _clientAuthOptions;
+
+         var connectionOptions = new QuicClientConnectionOptions
+         {
+            RemoteEndPoint = endPoint,
+            DefaultStreamErrorCode = _options.DefaultStreamErrorCode,
+            DefaultCloseErrorCode = _options.DefaultCloseErrorCode,
+            MaxInboundBidirectionalStreams = _options.MaxInboundBidirectionalStreams,
+            MaxInboundUnidirectionalStreams = _options.MaxInboundUnidirectionalStreams,
+            ClientAuthenticationOptions = authOptions,
+            IdleTimeout = _options.IdleTimeout,
+            HandshakeTimeout = _options.HandshakeTimeout
+         };
+
+         if (_options.KeepAliveInterval.HasValue)
+         {
+            connectionOptions.KeepAliveInterval = _options.KeepAliveInterval.Value;
+         }
+
+         var connection = await QuicConnection.ConnectAsync(connectionOptions, ct);
          QuicNetworkSession? session = null;
 
          try

@@ -3,10 +3,12 @@ using Beskar.Memory.Results;
 using Beskar.Memory.Threading;
 using Beskar.Networking.Abstractions.Enums;
 using Beskar.Networking.Abstractions.Errors;
+using Beskar.Networking.Abstractions.Extensions;
 using Beskar.Networking.Abstractions.Interfaces;
 using Beskar.Networking.Abstractions.Managed.Events;
 using Beskar.Networking.Abstractions.Options;
 using Beskar.Networking.Abstractions.Models;
+using Beskar.Networking.Abstractions.Utilities;
 using Beskar.Utilities.Tracing;
 
 namespace Beskar.Networking.Abstractions.Managed;
@@ -14,7 +16,7 @@ namespace Beskar.Networking.Abstractions.Managed;
 /// <summary>
 /// A managed, high-level client wrapper that supports automatic reconnection.
 /// </summary>
-public sealed class NetworkClient : INetworkClient
+public sealed class NetworkClient : IUriNetworkClient
 {
    private const int StateDisconnected = (int)ConnectionState.Disconnected;
    private const int StateConnecting = (int)ConnectionState.Connecting;
@@ -28,6 +30,7 @@ public sealed class NetworkClient : INetworkClient
    private INetworkSession? _currentSession;
    private int _stateInt = StateDisconnected;
    private EndPoint? _lastEndPoint;
+   private Uri? _lastUri;
    private CancellationTokenSource? _clientLifetimeCts;
    private CancellationTokenRegistration _sessionClosedRegistration;
    private Task? _reconnectTask;
@@ -88,8 +91,25 @@ public sealed class NetworkClient : INetworkClient
    /// <summary>
    /// Connects to the specified remote endpoint.
    /// </summary>
-   public async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
       EndPoint endPoint, CancellationToken ct = default)
+   {
+      ArgumentNullException.ThrowIfNull(endPoint);
+      return ConnectCoreAsync(endPoint, uri: null, ct);
+   }
+
+   /// <summary>
+   /// Connects to the remote endpoint described by an absolute <see cref="Uri"/>.
+   /// </summary>
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+      Uri uri, CancellationToken ct = default)
+   {
+      var parsed = NetworkEndPointParser.ParseUri(uri, _innerClient.Transport);
+      return ConnectCoreAsync(parsed.EndPoint, uri, ct);
+   }
+
+   private async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectCoreAsync(
+      EndPoint endPoint, Uri? uri, CancellationToken ct)
    {
       var current = Session;
       if (State == ConnectionState.Connected && current is not null)
@@ -103,6 +123,7 @@ public sealed class NetworkClient : INetworkClient
       }
 
       _lastEndPoint = endPoint;
+      _lastUri = uri;
 
       var newCts = new CancellationTokenSource();
       var oldCts = Interlocked.Exchange(ref _clientLifetimeCts, newCts);
@@ -115,12 +136,14 @@ public sealed class NetworkClient : INetworkClient
 
       using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, newCts.Token);
 
-      TraceLogger.LogClientInfo("ManagedClient ConnectAsync: Initiating connection to {0}", endPoint);
-      var result = await _innerClient.ConnectAsync(endPoint, linkedCts.Token);
+      TraceLogger.LogClientInfo("ManagedClient ConnectAsync: Initiating connection to {0}", uri is not null ? (object)uri : endPoint);
+      var result = uri is not null
+         ? await _innerClient.ConnectAsync(uri, linkedCts.Token)
+         : await _innerClient.ConnectAsync(endPoint, linkedCts.Token);
 
-      if (result.IsSuccess)
+      if (result.HasValue)
       {
-         var session = result.Success!;
+         var session = result.Success;
          if (newCts.Token.IsCancellationRequested)
          {
             TryTransitionState(StateConnecting, StateDisconnected);
@@ -153,7 +176,7 @@ public sealed class NetworkClient : INetworkClient
       if (!_options.IsEnabled) return result.Error;
       if (TryTransitionState(StateDisconnected, StateReconnecting))
       {
-         StartReconnectLoop(endPoint);
+         StartReconnectLoop(endPoint, uri);
       }
 
       return result.Error;
@@ -264,7 +287,7 @@ public sealed class NetworkClient : INetworkClient
 
          if (_options.IsEnabled && _lastEndPoint is not null)
          {
-            StartReconnectLoop(_lastEndPoint);
+            StartReconnectLoop(_lastEndPoint, _lastUri);
          }
          else
          {
@@ -273,7 +296,7 @@ public sealed class NetworkClient : INetworkClient
       }
    }
 
-   private void StartReconnectLoop(EndPoint endPoint)
+   private void StartReconnectLoop(EndPoint endPoint, Uri? uri)
    {
       var task = Volatile.Read(ref _reconnectTask);
       if (task is not null && !task.IsCompleted)
@@ -296,7 +319,7 @@ public sealed class NetworkClient : INetworkClient
          cts = newCts;
       }
 
-      var newTask = Task.Run(() => ReconnectLoopAsync(endPoint, cts.Token), cts.Token);
+      var newTask = Task.Run(() => ReconnectLoopAsync(endPoint, uri, cts.Token), cts.Token);
       var oldTask = Interlocked.Exchange(ref _reconnectTask, newTask);
 
       if (oldTask is not null && !oldTask.IsCompleted)
@@ -305,7 +328,7 @@ public sealed class NetworkClient : INetworkClient
       }
    }
 
-   private async Task ReconnectLoopAsync(EndPoint endPoint, CancellationToken clientLifetimeToken)
+   private async Task ReconnectLoopAsync(EndPoint endPoint, Uri? uri, CancellationToken clientLifetimeToken)
    {
       var attempt = 0;
 
@@ -337,9 +360,11 @@ public sealed class NetworkClient : INetworkClient
             return;
          }
 
-         TraceLogger.LogClientInfo("ManagedClient: Reconnect attempt {0} connecting to {1}", attempt, endPoint);
+         TraceLogger.LogClientInfo("ManagedClient: Reconnect attempt {0} connecting to {1}", attempt, uri is not null ? (object)uri : endPoint);
 
-         var result = await _innerClient.ConnectAsync(endPoint, clientLifetimeToken);
+         var result = uri is not null
+            ? await _innerClient.ConnectAsync(uri, clientLifetimeToken)
+            : await _innerClient.ConnectAsync(endPoint, clientLifetimeToken);
          if (!result.Failed)
          {
             var session = result.Success;

@@ -31,10 +31,10 @@ To submit a change:
 
 ## Coding Standards
 
-To maintain consistency throughout the codebase, please adhere to the following:
+To maintain consistency throughout the codebase, please follow [CodeStyle.md](CodeStyle.md) and adhere to the following core rules:
 
 * **Language:** Use C# as the primary programming language.
-* **Style:** Follow standard .NET naming conventions (PascalCase for classes/methods).
-* **Indentation:** Use **3 spaces** for indentation instead of 4 or tabs.
-* **Comments:** Provide XML documentation comments for public members in English.
-* **Clean Code:** Keep methods small and focused on a single responsibility.
+* **Style:** Follow standard .NET naming conventions (PascalCase for types/methods/properties, `_camelCase` for private instance fields).
+* **Indentation:** Use **3 spaces** for indentation instead of 4 or tabs (enforced by `.editorconfig`).
+* **Comments:** Provide sharp XML documentation comments for public APIs in English, and keep test files comment-free.
+* **Clean Code:** Keep methods small and focused on a single responsibility, with one top-level type per `.cs` file.

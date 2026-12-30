@@ -7,6 +7,8 @@ namespace Beskar.Mqtt.Common.Generators;
 [Generator]
 public partial class MqttTopicGenerator : IIncrementalGenerator
 {
+   internal const string TrackingNameTransform = "MqttTopicTransform";
+
    public void Initialize(IncrementalGeneratorInitializationContext context)
    {
       var methodDeclarations = context.SyntaxProvider
@@ -15,7 +17,8 @@ public partial class MqttTopicGenerator : IIncrementalGenerator
             static (node, _) => IsSyntaxTargetForGeneration(node),
             static (ctx, token) => GetSemanticTargetForGeneration(ctx, token))
          .Where(static m => m is not null)
-         .Select(static (m, _) => m!.Value);
+         .Select(static (m, _) => m!.Value)
+         .WithTrackingName(TrackingNameTransform);
 
       context.RegisterSourceOutput(methodDeclarations, GenerateSourceForMethod);
    }

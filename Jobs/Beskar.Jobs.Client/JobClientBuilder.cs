@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json.Serialization.Metadata;
 using Beskar.Jobs.Client.Options;
 using Beskar.Jobs.Common.Serialization;
 using Beskar.Mqtt.Client;
@@ -39,6 +40,17 @@ public sealed class JobClientBuilder
    {
       ArgumentNullException.ThrowIfNull(serializer);
       _options.Serializer = serializer;
+      return this;
+   }
+
+   /// <summary>
+   /// Configures a strictly NativeAOT-safe JSON serializer combining <see cref="JobsJsonSerializerContext.Default"/>
+   /// with the specified <see cref="IJsonTypeInfoResolver"/> / <see cref="System.Text.Json.Serialization.JsonSerializerContext"/> instances.
+   /// </summary>
+   public JobClientBuilder UseJsonContext(params IJsonTypeInfoResolver[] typeInfoResolvers)
+   {
+      ArgumentNullException.ThrowIfNull(typeInfoResolvers);
+      _options.Serializer = JsonJobPayloadSerializer.CreateAot(typeInfoResolvers);
       return this;
    }
 

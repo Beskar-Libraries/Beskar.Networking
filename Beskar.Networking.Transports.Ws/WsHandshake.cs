@@ -4,11 +4,12 @@ using System.IO.Pipelines;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using Beskar.Utilities.Tracing;
 using Beskar.Memory.Buffers;
 using Beskar.Memory.Owners;
 using Beskar.Memory.Pools;
 using Beskar.Memory.Writers;
+using Beskar.Networking.Abstractions.Utilities;
+using Beskar.Utilities.Tracing;
 
 namespace Beskar.Networking.Transports.Ws;
 
@@ -339,10 +340,24 @@ public static class WsHandshake
    /// <summary>
    /// Performs the client-side HTTP/1.1 WebSocket upgrade handshake.
    /// </summary>
+   public static Task<bool> ClientHandshakeAsync(
+      IDuplexPipe tcpPipe,
+      EndPoint endPoint,
+      WsTransportOptions options,
+      CancellationToken ct)
+   {
+      return ClientHandshakeAsync(tcpPipe, endPoint, options, pathOverride: null, hostHeaderOverride: null, ct);
+   }
+
+   /// <summary>
+   /// Performs the client-side HTTP/1.1 WebSocket upgrade handshake with optional per-connection request path and Host header overrides.
+   /// </summary>
    public static async Task<bool> ClientHandshakeAsync(
       IDuplexPipe tcpPipe,
       EndPoint endPoint,
       WsTransportOptions options,
+      string? pathOverride,
+      string? hostHeaderOverride,
       CancellationToken ct)
    {
       var reader = tcpPipe.Input;
@@ -354,15 +369,22 @@ public static class WsHandshake
       var secWebSocketKey = Convert.ToBase64String(randomBytes);
       var expectedAcceptKey = ComputeAcceptKey(secWebSocketKey);
 
-      var host = endPoint.ToString() ?? "localhost";
-      TraceLogger.LogClientInfo("WS Handshake: Starting client WebSocket handshake with host {0} on path {1}", host, options.Path);
+      var requestPath = string.IsNullOrEmpty(pathOverride) ? options.Path : pathOverride;
+      NetworkEndPointParser.ValidateHeaderValueSafe(requestPath, nameof(pathOverride));
+
+      var host = !string.IsNullOrEmpty(hostHeaderOverride)
+         ? hostHeaderOverride
+         : NetworkEndPointParser.FormatHostHeader(endPoint, options.TcpOptions.UseSsl ? 443 : 80);
+      NetworkEndPointParser.ValidateHeaderValueSafe(host, nameof(hostHeaderOverride));
+
+      TraceLogger.LogClientInfo("WS Handshake: Starting client WebSocket handshake with host {0} on path {1}", host, requestPath);
 
       {
          var request = new TextWriterIndentSlim(stackalloc char[1024], stackalloc char[1]);
          try
          {
             request.Write("GET ");
-            request.Write(options.Path);
+            request.Write(requestPath);
             request.Write(" HTTP/1.1\r\n");
             request.Write("Host: ");
             request.Write(host);
