@@ -4,7 +4,6 @@
       <Title>Beskar.Jobs.Client</Title>
       <Description>High-performance MQTT job producer, controller, and real-time status streaming client for Beskar.Jobs.</Description>
       <IsPackable>true</IsPackable>
-      <IsAotCompatible>false</IsAotCompatible>
    </PropertyGroup>
 
    <ItemGroup>

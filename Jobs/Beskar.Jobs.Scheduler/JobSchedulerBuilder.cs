@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json.Serialization.Metadata;
 using Beskar.Jobs.Common.Interfaces;
 using Beskar.Jobs.Common.Models;
 using Beskar.Jobs.Common.Serialization;
@@ -64,6 +65,17 @@ public sealed class JobSchedulerBuilder
    {
       ArgumentNullException.ThrowIfNull(serializer);
       _options.Serializer = serializer;
+      return this;
+   }
+
+   /// <summary>
+   /// Configures a strictly NativeAOT-safe JSON serializer combining <see cref="JobsJsonSerializerContext.Default"/>
+   /// with the specified <see cref="IJsonTypeInfoResolver"/> / <see cref="System.Text.Json.Serialization.JsonSerializerContext"/> instances.
+   /// </summary>
+   public JobSchedulerBuilder UseJsonContext(params IJsonTypeInfoResolver[] typeInfoResolvers)
+   {
+      ArgumentNullException.ThrowIfNull(typeInfoResolvers);
+      _options.Serializer = JsonJobPayloadSerializer.CreateAot(typeInfoResolvers);
       return this;
    }
 

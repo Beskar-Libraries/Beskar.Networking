@@ -52,6 +52,7 @@ public sealed class JobSchedulerOptions
 
    /// <summary>
    /// Serializer used for job arguments, results, and control payloads.
+   /// Defaults to <see cref="JsonJobPayloadSerializer.DefaultAot"/> since the scheduler only serializes built-in control models.
    /// </summary>
-   public IJobPayloadSerializer Serializer { get; set; } = JsonJobPayloadSerializer.Default;
+   public IJobPayloadSerializer Serializer { get; set; } = JsonJobPayloadSerializer.DefaultAot;
 }
