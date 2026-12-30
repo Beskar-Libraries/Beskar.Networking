@@ -591,7 +591,7 @@ public sealed class ResilientClient<TFrame> : IAsyncDisposable
 
    /// <summary>
    /// Asynchronously serializes and sends a generic payload on the main control stream using the configured or provided serializer.
-   /// Uses PooledBufferWriter backed by ArrayPool<byte>.Shared for zero-allocation performance.
+   /// Uses PooledBufferWriter backed by <see cref="ArrayPool{T}.Shared"/> for zero-allocation performance.
    /// </summary>
    public ValueTask SendPayloadAsync<TPayload>(
       TPayload payload,
@@ -609,7 +609,7 @@ public sealed class ResilientClient<TFrame> : IAsyncDisposable
 
    /// <summary>
    /// Asynchronously serializes and sends a generic payload on a specific stream using the configured or provided serializer.
-   /// Uses PooledBufferWriter backed by ArrayPool<byte>.Shared for zero-allocation performance.
+   /// Uses PooledBufferWriter backed by <see cref="ArrayPool{T}.Shared"/> for zero-allocation performance.
    /// </summary>
    public async ValueTask SendPayloadAsync<TPayload>(
       TPayload payload,

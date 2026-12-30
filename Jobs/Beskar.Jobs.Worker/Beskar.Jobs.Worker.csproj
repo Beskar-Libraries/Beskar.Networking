@@ -4,6 +4,7 @@
       <Title>Beskar.Jobs.Worker</Title>
       <Description>Distributed MQTT job execution worker with Last-Will crash detection, concurrency management, and live progress reporting.</Description>
       <IsPackable>true</IsPackable>
+      <IsAotCompatible>false</IsAotCompatible>
    </PropertyGroup>
 
    <ItemGroup>

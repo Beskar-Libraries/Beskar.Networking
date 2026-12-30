@@ -4,6 +4,7 @@
       <Title>Beskar.Jobs.Common</Title>
       <Description>Core models, zero-allocation Cron scheduler, storage abstractions, and telemetry for Beskar.Jobs.</Description>
       <IsPackable>true</IsPackable>
+      <IsAotCompatible>false</IsAotCompatible>
    </PropertyGroup>
 
    <ItemGroup>

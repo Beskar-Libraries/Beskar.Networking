@@ -6,8 +6,8 @@
       <Nullable>enable</Nullable>
 <!--      <Features>$(Features);runtime-async=on</Features>-->
 
-      <Version>11.2.2</Version>
-      <FileVersion>11.2.2</FileVersion>
+      <Version>11.2.3</Version>
+      <FileVersion>11.2.3</FileVersion>
       <AssemblyVersion>11.0.0</AssemblyVersion>
    </PropertyGroup>
 
@@ -28,6 +28,19 @@
 
    <PropertyGroup>
       <IsPackable Condition="'$(IsPackable)' == ''">false</IsPackable>
+   </PropertyGroup>
+
+   <PropertyGroup Condition="!$(MSBuildProjectDirectory.Contains('\Examples\'))
+                         and !$(MSBuildProjectDirectory.Contains('/Examples/'))
+                         and !$(MSBuildProjectDirectory.Contains('\Experiments\'))
+                         and !$(MSBuildProjectDirectory.Contains('/Experiments/'))
+                         and !$(MSBuildProjectDirectory.Contains('\Tests\'))
+                         and !$(MSBuildProjectDirectory.Contains('/Tests/'))
+                         and !$(MSBuildProjectName.EndsWith('.Tests'))
+                         and !$(MSBuildProjectName.Contains('.Generator'))">
+      <GenerateDocumentationFile Condition="'$(GenerateDocumentationFile)' == ''">true</GenerateDocumentationFile>
+      <NoWarn>$(NoWarn);CS1591</NoWarn>
+      <IsAotCompatible Condition="'$(IsAotCompatible)' == ''">true</IsAotCompatible>
    </PropertyGroup>
 
    <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
