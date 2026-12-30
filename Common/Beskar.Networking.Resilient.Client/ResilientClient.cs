@@ -7,8 +7,10 @@ using Beskar.Memory.Results.Errors;
 using Beskar.Memory.Threading;
 using Beskar.Networking.Abstractions.Enums;
 using Beskar.Networking.Abstractions.Errors;
+using Beskar.Networking.Abstractions.Extensions;
 using Beskar.Networking.Abstractions.Interfaces;
 using Beskar.Networking.Abstractions.Models;
+using Beskar.Networking.Abstractions.Utilities;
 using Beskar.Networking.Protocol;
 using Beskar.Networking.Protocol.Payloads;
 using Beskar.Networking.Protocol.Utilities;
@@ -68,6 +70,7 @@ public sealed class ResilientClient<TFrame> : IAsyncDisposable
    internal int AwaitingPong;
 
    private EndPoint? _remoteEndPoint;
+   private Uri? _remoteUri;
    private INetworkStream? _controlStream;
 
    private CancellationTokenSource? _connectionCts;
@@ -106,8 +109,45 @@ public sealed class ResilientClient<TFrame> : IAsyncDisposable
    /// <summary>
    /// Connects the resilient client to the target remote endpoint and performs connection handshake.
    /// </summary>
-   public async Task<VoidResult<StringError>> ConnectAsync(EndPoint endPoint,
+   public Task<VoidResult<StringError>> ConnectAsync(EndPoint endPoint,
       CancellationToken cancellationToken = default)
+   {
+      ArgumentNullException.ThrowIfNull(endPoint);
+      return ConnectCoreAsync(endPoint, uri: null, cancellationToken);
+   }
+
+   /// <summary>
+   /// Connects the resilient client to the target host name or IP literal and port and performs connection handshake.
+   /// </summary>
+   public Task<VoidResult<StringError>> ConnectAsync(string host, int port,
+      CancellationToken cancellationToken = default)
+   {
+      var endPoint = NetworkEndPointParser.Create(host, port);
+      return ConnectCoreAsync(endPoint, uri: null, cancellationToken);
+   }
+
+   /// <summary>
+   /// Connects the resilient client to the remote endpoint described by an absolute <see cref="Uri"/> and performs connection handshake.
+   /// </summary>
+   public Task<VoidResult<StringError>> ConnectAsync(Uri uri,
+      CancellationToken cancellationToken = default)
+   {
+      var parsed = NetworkEndPointParser.ParseUri(uri, NetworkClient.Transport);
+      return ConnectCoreAsync(parsed.EndPoint, uri, cancellationToken);
+   }
+
+   /// <summary>
+   /// Connects the resilient client to the remote endpoint described by an absolute URI string and performs connection handshake.
+   /// </summary>
+   public Task<VoidResult<StringError>> ConnectAsync(string uri,
+      CancellationToken cancellationToken = default)
+   {
+      var parsedUri = NetworkEndPointParser.ParseAbsoluteUri(uri);
+      return ConnectAsync(parsedUri, cancellationToken);
+   }
+
+   private async Task<VoidResult<StringError>> ConnectCoreAsync(EndPoint endPoint, Uri? uri,
+      CancellationToken cancellationToken)
    {
       if (Volatile.Read(ref _disposedState) == 1)
          return new StringError("Already disposed client.");
@@ -122,6 +162,7 @@ public sealed class ResilientClient<TFrame> : IAsyncDisposable
       }
 
       _remoteEndPoint = endPoint;
+      _remoteUri = uri;
 
       var newCts = new CancellationTokenSource();
       var oldCts = Interlocked.Exchange(ref _connectionCts, newCts);
@@ -153,10 +194,15 @@ public sealed class ResilientClient<TFrame> : IAsyncDisposable
    }
 
    /// <summary>
-   /// Connects the resilient client using the previously configured or known remote endpoint.
+   /// Connects the resilient client using the previously configured or known remote endpoint or URI.
    /// </summary>
    public Task<VoidResult<StringError>> ConnectAsync(CancellationToken cancellationToken = default)
    {
+      if (_remoteUri is not null)
+      {
+         return ConnectAsync(_remoteUri, cancellationToken);
+      }
+
       if (_remoteEndPoint == null)
       {
          return Task.FromResult<VoidResult<StringError>>(
@@ -181,7 +227,10 @@ public sealed class ResilientClient<TFrame> : IAsyncDisposable
          TraceLogger.LogClientInfo("ResilientClient: Initiating connection to endpoint {0}...", endPoint);
          var handshakeChannel = CreateHandshakeChannel();
 
-         var connectResult = await NetworkClient.ConnectAsync(endPoint, ct);
+         var remoteUri = _remoteUri;
+         var connectResult = remoteUri is not null
+            ? await NetworkClient.ConnectAsync(remoteUri, ct)
+            : await NetworkClient.ConnectAsync(endPoint, ct);
          if (connectResult.Failed)
          {
             TraceLogger.LogClientError("ResilientClient: Transport connection to {0} failed: {1}", endPoint,

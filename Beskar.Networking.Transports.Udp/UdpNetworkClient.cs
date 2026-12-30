@@ -1,19 +1,20 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Sockets;
+using Beskar.Memory.Results;
 using Beskar.Networking.Abstractions.Enums;
 using Beskar.Networking.Abstractions.Errors;
 using Beskar.Networking.Abstractions.Interfaces;
 using Beskar.Networking.Abstractions.Models;
+using Beskar.Networking.Abstractions.Utilities;
 using Beskar.Utilities.Tracing;
-using Beskar.Memory.Results;
 
 namespace Beskar.Networking.Transports.Udp;
 
 /// <summary>
 /// A high-performance UDP client.
 /// </summary>
-public sealed class UdpNetworkClient(UdpTransportOptions options) : INetworkClient
+public sealed class UdpNetworkClient(UdpTransportOptions options) : IUriNetworkClient
 {
    public TransportKind Transport => TransportKind.Udp;
 
@@ -38,14 +39,27 @@ public sealed class UdpNetworkClient(UdpTransportOptions options) : INetworkClie
    private readonly UdpTransportOptions _options = options;
    private UdpNetworkSession? _activeSession;
 
+   /// <inheritdoc />
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+      Uri uri, CancellationToken ct = default)
+   {
+      var parsed = NetworkEndPointParser.ParseUri(uri, TransportKind.Udp);
+      return ConnectAsync(parsed.EndPoint, ct);
+   }
+
+   /// <inheritdoc />
    public async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
       EndPoint endPoint, CancellationToken ct = default)
    {
+      ArgumentNullException.ThrowIfNull(endPoint);
+
       Socket? socket = null;
       try
       {
          TraceLogger.LogClientInfo("UDP ConnectAsync: Initiating UDP socket connection to {0}", endPoint);
-         socket = new Socket(endPoint.AddressFamily, SocketType.Dgram, ProtocolType.Udp);
+         socket = endPoint.AddressFamily == AddressFamily.Unspecified
+            ? new Socket(SocketType.Dgram, ProtocolType.Udp)
+            : new Socket(endPoint.AddressFamily, SocketType.Dgram, ProtocolType.Udp);
 
          if (OperatingSystem.IsWindows())
          {

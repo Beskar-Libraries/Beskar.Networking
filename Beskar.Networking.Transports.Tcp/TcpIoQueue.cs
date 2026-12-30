@@ -11,6 +11,9 @@ namespace Beskar.Networking.Transports.Tcp;
 
 public sealed class TcpIoQueue : IDisposable
 {
+   private readonly TcpTransportOptions _options;
+   private readonly Lock _lazyStreamSettingsLock = new();
+
    public SocketQueueSettings? SocketSettings { get; set; }
    public StreamQueueSettings? StreamSettings { get; set; }
 
@@ -23,6 +26,8 @@ public sealed class TcpIoQueue : IDisposable
 
    public TcpIoQueue(TcpTransportOptions options)
    {
+      _options = options;
+
       if (options.IsStreamBased)
       {
          StreamSettings = options.StreamOptions.CreateQueueSettings();
@@ -48,22 +53,59 @@ public sealed class TcpIoQueue : IDisposable
 
          return connection;
       }
-      else
-      {
-         TraceLogger.LogNeutralInfo("Creating tcp socket connection of socket {0}", socket.RemoteEndPoint);
-         var connection = SocketConnectionPool.Get(() => new SocketConnection(
-            SocketSettings.ReceiveOptions, SocketSettings.SendOptions));
 
-         connection.Initialize(socket);
+      if (stream is not null)
+      {
+         TraceLogger.LogNeutralInfo("Creating on-demand tcp stream connection of socket {0}", socket.RemoteEndPoint);
+         var settings = GetOrCreateLazyStreamSettings();
+         var connection = new StreamConnection(settings.ReceiveOptions, settings.SendOptions);
+
+         connection.Initialize(stream);
          connection.Start();
 
          return connection;
       }
+
+      TraceLogger.LogNeutralInfo("Creating tcp socket connection of socket {0}", socket.RemoteEndPoint);
+      var socketConnection = SocketConnectionPool.Get(() => new SocketConnection(
+         SocketSettings.ReceiveOptions, SocketSettings.SendOptions));
+
+      socketConnection.Initialize(socket);
+      socketConnection.Start();
+
+      return socketConnection;
    }
+
+   private StreamQueueSettings GetOrCreateLazyStreamSettings()
+   {
+      var existing = Volatile.Read(ref _lazyStreamSettings);
+      if (existing is not null)
+      {
+         return existing;
+      }
+
+      lock (_lazyStreamSettingsLock)
+      {
+         existing = _lazyStreamSettings;
+         if (existing is not null)
+         {
+            return existing;
+         }
+
+         existing = _options.StreamOptions.CreateQueueSettings();
+         Volatile.Write(ref _lazyStreamSettings, existing);
+         return existing;
+      }
+   }
+
+   private StreamQueueSettings? _lazyStreamSettings;
 
    public void Dispose()
    {
       SocketSettings?.Dispose();
       StreamSettings?.Dispose();
+
+      var lazy = Interlocked.Exchange(ref _lazyStreamSettings, null);
+      lazy?.Dispose();
    }
 }

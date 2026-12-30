@@ -1,22 +1,23 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Net;
-using System.Threading;
+using Beskar.Memory.Results;
+using Beskar.Networking.Abstractions.Enums;
 using Beskar.Networking.Abstractions.Errors;
 using Beskar.Networking.Abstractions.Interfaces;
 using Beskar.Networking.Abstractions.Models;
+using Beskar.Networking.Abstractions.Telemetry;
+using Beskar.Networking.Abstractions.Utilities;
 using Beskar.Networking.Transports.Tcp;
 using Beskar.Utilities.Tracing;
-using Beskar.Memory.Results;
-using Beskar.Networking.Abstractions.Enums;
-using System.Diagnostics;
-using Beskar.Networking.Abstractions.Telemetry;
 
 namespace Beskar.Networking.Transports.Ws;
 
 /// <summary>
 /// A high-performance WebSocket client.
 /// </summary>
-public sealed class WsNetworkClient(WsTransportOptions options) : INetworkClient
+public sealed class WsNetworkClient(WsTransportOptions options) : IUriNetworkClient
 {
    public TransportKind Transport => TransportKind.WebSocket;
 
@@ -43,13 +44,54 @@ public sealed class WsNetworkClient(WsTransportOptions options) : INetworkClient
 
    private WsNetworkSession? _activeSession;
 
-   public async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+   /// <inheritdoc />
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
       EndPoint endPoint,
       CancellationToken ct = default)
    {
-      TraceLogger.LogClientInfo("WS ConnectAsync: Initiating WebSocket connection over TCP to {0} (Path: {1})", endPoint, _options.Path);
+      ArgumentNullException.ThrowIfNull(endPoint);
+      return ConnectCoreAsync(endPoint, tlsTcpUri: null, pathOverride: null, hostHeaderOverride: null, ct);
+   }
 
-      var connectResult = await _tcpClient.ConnectAsync(endPoint, ct);
+   /// <inheritdoc />
+   public ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectAsync(
+      Uri uri,
+      CancellationToken ct = default)
+   {
+      var parsed = NetworkEndPointParser.ParseUri(uri, TransportKind.WebSocket);
+
+      if (_options.TcpOptions.UseSsl && !parsed.UseTls)
+      {
+         throw new ArgumentException(
+            "Cannot connect to an unencrypted 'ws' URI when UseSsl is enabled on WsTransportOptions.TcpOptions.",
+            nameof(uri));
+      }
+
+      Uri? tlsTcpUri = null;
+      if (parsed.UseTls)
+      {
+         var hostForUri = parsed.Host.Contains(':') ? $"[{parsed.Host}]" : parsed.Host;
+         tlsTcpUri = new Uri(string.Create(CultureInfo.InvariantCulture, $"tls://{hostForUri}:{parsed.Port}"));
+      }
+
+      var hostHeader = NetworkEndPointParser.FormatHostHeader(parsed.EndPoint, parsed.UseTls ? 443 : 80);
+      return ConnectCoreAsync(parsed.EndPoint, tlsTcpUri, parsed.PathAndQuery, hostHeader, ct);
+   }
+
+   private async ValueTask<Result<INetworkSession, NetworkCodeError>> ConnectCoreAsync(
+      EndPoint endPoint,
+      Uri? tlsTcpUri,
+      string? pathOverride,
+      string? hostHeaderOverride,
+      CancellationToken ct)
+   {
+      var effectivePath = string.IsNullOrEmpty(pathOverride) ? _options.Path : pathOverride;
+      TraceLogger.LogClientInfo("WS ConnectAsync: Initiating WebSocket connection over TCP to {0} (Path: {1})", endPoint, effectivePath);
+
+      var connectResult = tlsTcpUri is not null
+         ? await _tcpClient.ConnectAsync(tlsTcpUri, ct)
+         : await _tcpClient.ConnectAsync(endPoint, ct);
+
       if (connectResult.Failed)
       {
          TransportMetrics.RecordConnectionFailed(TransportKind.WebSocket, "TcpConnectionFailed");
@@ -77,7 +119,13 @@ public sealed class WsNetworkClient(WsTransportOptions options) : INetworkClient
          var handshakeSuccess = false;
          try
          {
-            handshakeSuccess = await WsHandshake.ClientHandshakeAsync(tcpPipe, endPoint, _options, ct);
+            handshakeSuccess = await WsHandshake.ClientHandshakeAsync(
+               tcpPipe,
+               endPoint,
+               _options,
+               pathOverride,
+               hostHeaderOverride,
+               ct);
             if (handshakeSuccess)
             {
                TransportMetrics.RecordWsHandshakeDuration(Stopwatch.GetElapsedTime(start).TotalMilliseconds);

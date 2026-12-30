@@ -18,7 +18,9 @@ public static class QuicClientExtensions
          configure?.Invoke(options);
 
          var client = new QuicNetworkClient(options);
-         return builder.UseConnector(async (endPoint, ct) => await client.ConnectAsync(endPoint, ct));
+         return builder
+            .UseConnector(client.ConnectAsync)
+            .UseUriConnector(client.ConnectAsync);
       }
    }
 }
